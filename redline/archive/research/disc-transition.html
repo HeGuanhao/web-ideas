@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>抓取与定格转场实验</title><style>body{margin:4vw auto;max-width:900px;padding:20px;font:15px/1.5 system-ui}button,input{cursor:pointer}button{padding:6px 15px}input{width:100%}</style></head><body><div id="disc-transition">
+  <style>
+    #disc-transition {display:grid;gap:10px}
+    #disc-transition canvas {width:100%;height:clamp(192px,42vw,308px);display:block;border-radius:12px;touch-action:pan-y;cursor:grab}
+    #disc-transition canvas:active {cursor:grabbing}
+    #disc-transition .caption {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px}
+    #disc-transition .track {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px}
+  </style>
+  <canvas role="img" aria-label="转场原理示意。镜头推向抓机，闪光时换成分层旋转的光盘、玻璃珠和星星。左右拖动画面可改变视角。"></canvas>
+  <div class="caption">
+    <strong aria-live="polite" id="disc-stage">子弹时间</strong>
+    <span class="text-small text-muted">左右拖动画面看视差</span>
+  </div>
+  <div class="track">
+    <button type="button" class="btn btn-primary">播放转场</button>
+    <label class="form-label">
+      <span class="caption">转场进度 <output class="tabular-nums text-small"></output></span>
+      <input type="range" class="form-range" min="0" max="180" step="1" value="132" aria-label="转场进度，百分之一秒">
+    </label>
+  </div>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('disc-transition'),get=q=>root.querySelector(q);
+ const canvas=get('canvas'),ctx=canvas.getContext('2d'),btn=get('button'),slider=get('input'),stage=get('strong'),out=get('output');
+ const pi=Math.PI,tau=2*pi,{cos,sin}=Math,clip=x=>Math.max(0,Math.min(1,x)),ease=x=>clip(x)**2*(3-2*clip(x));
+ let frame=0,started=0,time=132,angle=0,fromX=0,fromA=0,pointer=null;
+ const restore=s=>{const p=s?.privateContent;if(p&&Number.isFinite(p.time)&&Number.isFinite(p.angle)){time=Math.round(180*clip(p.time/180));angle=Math.max(-1,Math.min(1,p.angle))}};
+ restore(window.openai?.widgetState);
+ function save(){window.openai?.setWidgetState?.({privateContent:{time,angle},modelContent:null})?.catch(()=>{})}
+ const stops=(g,list)=>{list.forEach((v,i)=>g.addColorStop(i/(list.length-1),v));return g};
+ const fill=(color)=>{ctx.fillStyle=color;ctx.fill()};
+ function circle(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,tau);fill(c)}
+ function box(x,y,w,h,r,c){ctx.beginPath();ctx.roundRect(x,y,w,h,r);fill(c)}
+ function line(points,w,c){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}
+ let seed=57;
+ const rand=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
+ const dust=Array.from({length:520},()=>[rand()*tau,rand()**0.6,rand(),rand()]);
+ const objects=Array.from({length:145},(_,i)=>{
+   const a=i*tau/145;
+   return [132*cos(a),51*sin(2*a+.6)+12*cos(3*a),46*sin(a)-11,2.6,'pearl']
+ });
+ objects.push([88,27,41,17,'blue'],[-81,-33,30,18,'star'],[-100,34,-12,23,'blue'],[94,-45,-20,23,'star'],[52,-59,15,5,'pearl'],[-37,57,34,7,'pearl'],[0,0,0,48,'disc']);
+ function draw(){
+   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+   const d=Math.min(2,devicePixelRatio||1);
+   if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+   const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+   const color=(h,s,l)=>'hsl('+h+' '+s+'% '+(dark?l*.92:l)+'%)';
+   const ink=color(236,66,8),glass=color(236,67,18),blue=color(235,98,49),frost=color(222,94,96),silver=color(220,21,68),dim=color(236,29,34),lavender=color(252,93,81);
+   const t=time/100,space=t>=.68,phase=t<.15?'主视觉 · 独立抓爪':t<.62?'推进 · 标题错开':t<.76?'白闪 · 切换场景':t<1.06?'后撤 · 物件散开':'子弹时间 · 拖动视角';
+   if(stage.textContent!==phase)stage.textContent=phase;
+   out.textContent=t.toFixed(2)+' / 1.80 秒';slider.value=time;
+   const unit=Math.min(h/185,w/361),W=w/unit,H=h/unit;
+   ctx.setTransform(unit*d,0,0,unit*d,w*d/2,h*d/2);
+   const metal=(x,y,x2,y2)=>stops(ctx.createLinearGradient(x,y,x2,y2),[dim,frost,silver,dim,frost,silver,dim]);
+   const rad=(x,y,r,colors)=>stops(ctx.createRadialGradient(x,y,0,x,y,r),colors);
+   const glossy=(x,y,r,kind)=>{circle(x,y,r,rad(x-.34*r,y-.39*r,r*1.45,kind==='blue'?[frost,color(213,92,68),blue,glass,lavender]:[frost,frost,silver,dim,ink,silver,frost]));if(r>8){circle(x-.33*r,y-.39*r,r*.1,frost)}};
+   function disc(r,a){
+     ctx.save();ctx.rotate(-.15);ctx.scale(.96*cos(.84*a),1);
+     const g=ctx.createConicGradient(.3+a*.65,0,0);
+     stops(g,[silver,dim,lavender,color(195,92,76),color(48,93,79),color(344,90,78),silver,frost,dim,silver,frost,silver,dim,lavender,color(179,81,76),color(47,98,76),color(339,93,76),silver,dim,frost,silver]);
+     ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.arc(0,0,.16*r,0,tau,true);fill(g);
+     for(let i=0;i<46;i++){ctx.beginPath();ctx.arc(0,0,r*(.32+i*.015),0,tau);ctx.lineWidth=i===45?.55:.12;ctx.strokeStyle=i%2?frost:ink;ctx.globalAlpha=i===45?.85:.28;ctx.stroke()}
+     ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,0,.225*r,0,tau);ctx.lineWidth=.13*r;ctx.strokeStyle=blue;ctx.stroke();
+     ctx.beginPath();ctx.arc(0,0,.205*r,0,tau);ctx.lineWidth=.5;ctx.strokeStyle=frost;ctx.stroke();ctx.restore()
+   }
+   function claw(y,s){
+     ctx.save();ctx.translate(0,y);ctx.scale(s,s);
+     box(-3,-240,6,240,2,metal(-3,0,3,0));
+     for(const side of [-1,1]){
+       const p=[[side*4,0],[side*21,14],[side*24,27],[side*19,36]];
+       line(p,4.6,dim);line(p,3,metal(0,0,0,36));line(p,1,frost);glossy(side*21,14,2.8)
+     }
+     box(-9,-7,18,12,3,metal(-9,0,9,0));glossy(0,1,4);ctx.restore()
+   }
+   function star(x,y,r,a){
+     ctx.save();ctx.translate(x,y);ctx.rotate(a);
+     for(let i=0;i<10;i++){
+       const p=j=>[cos(j*pi/5)*(j%2?.51:1)*r,sin(j*pi/5)*(j%2?.51:1)*r];
+       ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(...p(i));ctx.lineTo(...p(i+1));ctx.closePath();fill([silver,dim,frost,lavender,frost,dim,silver,frost,lavender,dim][i])
+     }ctx.restore()
+   }
+   ctx.fillStyle=space?rad(0,0,W*.56,[glass,ink,color(242,80,4)]):rad(0,0,W*.65,[color(222,98,64),blue,color(248,100,29)]);
+   ctx.fillRect(-W/2,-H/2,W,H);
+   if(!space){
+     const z=ease(t/.69);
+     for(const sign of [-1,1]){
+       ctx.save();ctx.translate(sign*110,sign*180*z);ctx.scale(.51,1.4);
+       ctx.fillStyle=frost;ctx.font='bold 64px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sign<0?'ECHO':'DISK',0,0,237);ctx.restore()
+     }
+     ctx.save();const k=1+2.6*z*z;ctx.scale(k,k);ctx.translate(0,-10*z);
+     box(-57,-82,114,162,15,metal(-58,-75,50,74));box(-52,-76,104,118,11,glass);
+     box(-49,-73,98,112,10,rad(0,12,75,[blue,ink]));
+     claw(-53+23*z,.82);glossy(-31,23,14,'blue');star(31,19,16,-.4);discAt(0,11,21,0);
+     for(let i=0;i<16;i++)glossy(i*5.6-42,35-4*sin(i*.6),4);
+     box(-42,-69,2,99,1,silver);box(-45,-71,1,95,.5,frost);
+     box(-53,41,106,14,4,metal(0,41,0,56));box(-23,58,46,15,4,ink);
+     glossy(25,45,8,'blue');box(-29,34,3,13,1,dim);glossy(-28,32,6,'blue');ctx.restore()
+   }else{
+     const b=1-(1-clip((t-.68)/.43))**3;
+     const a=angle+.45*(1-b)+.24*sin((t-1.06)*2.8);
+     const spin=(Math.min(1.06,t)-.68)+.44*Math.max(t-1.06,0);
+     for(const [u,r,v,q] of dust){
+       const x=cos(u)*r*W*.66*b+sin(a)*110*(v-.5),y=sin(u)*r*H*.83*b;
+       ctx.globalAlpha=.23+.68*q;
+       line([[x,y],[x*(1+.33*(1-b)),y*(1+.33*(1-b))+.25]],.25+v*.84,q>.6?lavender:frost)
+     }
+     ctx.globalAlpha=1;
+     const projected=objects.map(([x,y,z,r,kind],i)=>{
+       const dz=(z*cos(a)-x*sin(a))*b,scale=300/(300-dz),dx=(x*cos(a)+z*sin(a))*b;
+       return [dx*scale,(y+sin(spin*3+i*.04)*3)*b*scale,dz,r*scale*(.28+.72*b),kind]
+     }).sort((a,b)=>a[2]-b[2]);
+     for(const [x,y,z,r,type] of projected){
+       if(type==='disc'){claw(-68,1.32);discAt(x,y,r,a)}
+       else if(type==='star')star(x,y,r,spin*2+a);else glossy(x,y,r,type)
+     }
+   }
+   function discAt(x,y,r,a){ctx.save();ctx.translate(x,y);disc(r,a);ctx.restore()}
+   const flash=1-clip(Math.abs(t-.68)/.095);
+   if(flash){ctx.globalAlpha=flash;ctx.fillStyle=frost;ctx.fillRect(-W/2,-H/2,W,H);ctx.globalAlpha=1}
+ }
+ function pause(){cancelAnimationFrame(frame);frame=0;btn.textContent='播放转场'}
+ function tick(now){time=Math.min(180,Math.round((now-started)/10));draw();if(time<180)frame=requestAnimationFrame(tick);else{pause();save()}}
+ btn.onclick=()=>{if(frame){pause();save();return}started=performance.now();btn.textContent='暂停转场';frame=requestAnimationFrame(tick)};
+ slider.oninput=()=>{pause();time=Number(slider.value);draw()};slider.onchange=save;
+ canvas.onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;canvas.setPointerCapture(pointer);fromX=e.clientX;fromA=angle};
+ canvas.onpointermove=e=>{if(e.pointerId!==pointer)return;if(time<76){pause();time=132}angle=Math.max(-1,Math.min(1,fromA+3*(e.clientX-fromX)/canvas.clientWidth));draw()};
+ canvas.onlostpointercapture=()=>{pointer=null;save()};
+ window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState){pause();restore(e.detail.globals.widgetState);draw()}});
+ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+ new ResizeObserver(draw).observe(canvas);draw()
+})();
+</script>
+</body></html>

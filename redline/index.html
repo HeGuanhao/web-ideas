@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<title>REDLINE · 凝住一秒</title>
+<meta name="theme-color" content="#b20b17">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<main id="editorial">
+  <h1 class="sr">REDLINE 凝住一秒</h1>
+  <canvas id="stage" tabindex="0" aria-label="红色摄影棚中的白发车手与黑色敞篷车。拖动环视，滚轮缩放，方向键旋转，空格播放。" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Space"></canvas>
+  <header>
+    <div class="edition"><svg viewBox="0 0 54 28" fill="currentColor" aria-hidden="true"><path d="M13 1h11L12 27H1zm15 0h11L27 27H16zm15 0h8L39 27h-8z"/></svg><span>Motion Studies</span><span>Vol. 01</span></div>
+    <button class="quiet" id="open" aria-haspopup="dialog">设计手记 <svg viewBox="0 0 20 20"><path d="M3 10h14M10 3v14"/></svg></button>
+  </header>
+  <div class="rail">
+    <div class="controls">
+      <button id="play" aria-label="播放" title="播放"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></svg></button>
+      <div class="timeline"><div class="time-label"><strong id="chapter">凝住一秒</strong><output id="tc" for="scrub">00.00</output></div><input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="转场进度"></div>
+    </div>
+    <div class="help">
+      <nav id="lenses" aria-label="选择机位">
+        <button aria-pressed="true" title="整车 · 1">整车</button>
+        <button aria-pressed="false" title="车手 · 2">车手</button>
+        <button aria-pressed="false" title="内饰 · 3">内饰</button>
+      </nav>
+      <span id="hint">拖动环视　滚轮缩放</span>
+    </div>
+    <div class="tools">
+      <button id="restore" class="quiet" aria-label="复位视角" title="复位视角"><svg viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 1.6 7.1M4 4v6h6"/></svg><span>复位视角</span></button>
+      <button id="full" class="quiet" aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+    </div>
+  </div>
+  <div id="fail" hidden>此浏览器无法使用 WebGL。可打开设计手记查看定稿。</div>
+  <div id="loading">REDLINE</div>
+</main>
+<dialog id="notes" aria-label="设计手记">
+  <div class="notebar"><span>REDLINE &nbsp; / &nbsp; ART DIRECTION</span><button id="close" class="quiet" aria-label="关闭手记"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M4 16 16 4"/></svg></button></div>
+  <figure><img id="art" alt="车手与敞篷车的造型定稿"><figcaption></figcaption></figure>
+  <nav><button>车手</button><button>整车</button><button>近景</button><button>车尾</button></nav>
+  <p>画面外的时间照常流动，镜头里的车只走一秒。拖动时间线可以回看这一秒。选「车手」看镜框和发梢，选「内饰」看仪表。拖动环视，滚轮或双指缩放，按住 Shift 拖动可平移。</p>
+  <p>这里收录的是造型参考。主画面中的车、车手和悬停物件都由浏览器实时绘制。物件的运动经过编排，能在任何时刻停下，继续换角度看。</p>
+</dialog>
+<script src="vendor/three.min.js"></script>
+<script src="src/studio.js"></script>
+<script src="src/portrait.js"></script>
+<script src="src/driver.js"></script>
+<script src="src/cockpit.js"></script>
+<script src="src/roadster.js"></script>
+<script src="src/set.js"></script>
+<script src="src/objects.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

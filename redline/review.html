@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REDLINE · 车手造型校对</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#19181a;color:#faf6f1;font:14px/1.6 Arial,'Microsoft YaHei',sans-serif}
+header,footer,nav,fieldset{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header,footer{justify-content:space-between;padding:18px 3vw}
+header strong{font-size:15px}header b{font-size:19px;letter-spacing:-.6px;margin-right:14px;font-style:italic;font-weight:1000}
+button{color:inherit;border:1px solid #fff4;background:none;font:inherit;cursor:pointer;padding:4px 15px}
+button[aria-pressed=true]{background:#f2eee8;color:#211c18}nav{gap:4px}fieldset{border:none;margin:0;padding:0 5px}
+main{background:#d6d2cc}canvas{display:block;width:100%;height:clamp(255px,33vw,60vh);touch-action:pan-y;cursor:ew-resize}
+ol{display:grid;grid-template-columns:repeat(3,1fr);padding:0;margin:0;list-style:none;font-size:12px;color:#433a36;text-align:center;letter-spacing:1.2px;border-top:1px solid #0002}
+li{padding:7px 0}li+li{border-left:1px solid #0002}footer{color:#c9c5c3;font-size:13px}input{accent-color:#ea2922}a{color:inherit}figure{margin:0 auto 20px;max-width:1240px}
+img{width:100%;display:block}figcaption{font-size:13px;padding:15px 3vw;color:#d0cbca}label{cursor:pointer}
+@media(max-width:640px){canvas{height:40vw;min-height:158px}header,footer{gap:9px;padding:12px}button{font-size:13px;padding:4px 8px}header strong{display:block;width:100%}fieldset{padding:0}body{font-size:12px}}
+</style></head><body>
+<header><strong><b>REDLINE</b> 车手造型校对</strong>
+<nav aria-label="检查材质"><button aria-pressed="true">灰模</button><button aria-pressed="false">上色</button><button aria-pressed="false">线框</button></nav>
+<fieldset><label><input type="checkbox" id="frames" checked>眼镜</label><label><input type="checkbox" id="hair" checked>头发</label><label><input type="checkbox" id="body" checked>肩颈</label></fieldset></header>
+<main><canvas id="study" aria-label="侧前、正面、侧面三角度模型，横向拖动可转动"></canvas><ol><li>侧前</li><li>正面</li><li>侧面</li></ol></main>
+<footer><span>横拖同步旋转　·　滚轮缩放</span><label>光源方位　<input id="light" type="range" min="-180" max="180" value="-42"></label><button id="reset">恢复机位</button></footer>
+<figure><figcaption>原始造型设定　/　先对轮廓、眼线、鼻尖与下巴的位置，再开头发和眼镜检查遮挡。</figcaption><img src="art/00-driver.png" alt="车手侧前、正面和侧面设定"></figure>
+<script src="vendor/three.min.js"></script><script src="src/studio.js"></script><script src="src/portrait.js"></script><script src="src/driver.js"></script>
+<script src="src/review.js"></script></body></html>

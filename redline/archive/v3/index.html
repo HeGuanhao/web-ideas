@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#130304">
+<title>REDLINE — 点火</title>
+<link rel="stylesheet" href="sequence.css">
+</head>
+<body>
+<main id="experience" data-scene="0">
+  <div id="cinema" aria-label="REDLINE 交互分镜">
+    <div class="shot" id="start">
+      <img src="../../art/01-redline.png" alt="红色影棚中，白发车手戴着黑框眼镜，坐在黑色双座敞篷车里" draggable="false" fetchpriority="high">
+      <div id="charge"></div>
+    </div>
+    <div class="shot" id="look">
+      <img src="../../art/02-close-up.png" alt="驾驶位近景，车手握住木质方向盘，透过黑色镜框看向你" draggable="false">
+      <div id="meter"><canvas id="dial" width="660" height="660" aria-hidden="true"></canvas></div>
+    </div>
+    <div class="shot" id="drive">
+      <img src="../../art/03-departure.png" alt="敞篷车驶向左前方，红色尾灯在弯道上留下光迹" draggable="false">
+      <canvas id="race" aria-label="实时追车镜头"></canvas>
+    </div>
+    <canvas id="light" aria-hidden="true"></canvas>
+    <div id="cut" aria-hidden="true"></div>
+  </div>
+  <header>
+    <button id="auto" aria-label="自动播放" title="自动播放">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4 20 12 6 20Z"/></svg>
+      <span>自动播放</span>
+    </button>
+    <button id="sound" aria-label="开启引擎声" title="开启引擎声" aria-pressed="false">
+      <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none">
+        <path d="M2 10V14M7 5V19M12 2V22M17 7V17M22 10V14"/>
+        <path id="mute" d="M2 22 22 2" stroke-width="2.5"/>
+      </svg>
+    </button>
+  </header>
+  <footer>
+    <button id="action" aria-label="按住点火，松开出发" aria-keyshortcuts="Space">
+      <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6">
+        <circle cx="22" cy="22" r="19" opacity=".3"/>
+        <circle id="arc" cx="22" cy="22" r="19" transform="rotate(-90 22 22)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <path id="symbol" d="M22 10V22M15 14A11 11 0 1 0 29 14" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span id="instruction">按住点火</span>
+    </button>
+    <nav aria-label="切换镜头">
+      <button aria-label="01 整车全景" aria-pressed="true">01</button>
+      <button aria-label="02 驾驶位近景" aria-pressed="false">02</button>
+      <button aria-label="03 驶离" aria-pressed="false">03</button>
+    </nav>
+  </footer>
+  <div id="status" role="status" aria-live="polite">按住画面或空格点火</div>
+  <noscript>请启用 JavaScript 观看交互分镜。</noscript>
+</main>
+<script src="../../vendor/three.min.js"></script>
+<script src="roadster.js"></script>
+<script src="race.js"></script>
+<script src="sequence.js"></script>
+</body>
+</html>

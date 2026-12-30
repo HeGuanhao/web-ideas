@@ -1,0 +1,56 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;background:#160304;color:#fff;font-family:Arial,'Microsoft YaHei',sans-serif}
+body{margin:0}
+#experience{--fill:0;position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;height:100vh;height:100svh;width:100%;background:radial-gradient(ellipse at 35% 50%,#ad0e15 0%,#660305 47%,#1d0103 82%,#100103);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#cinema{position:relative;width:min(100vw,177.6833vh);width:min(100vw,177.6833svh);aspect-ratio:1672/941;overflow:hidden;touch-action:none;cursor:pointer;container-type:inline-size}
+.shot,.shot img,#light,#cut{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.shot{visibility:hidden}
+[data-scene="0"] #start,[data-scene="1"] #look,[data-scene="2"] #drive{visibility:visible}
+#charge{position:absolute;bottom:5.8%;left:4.2%;height:max(2px,.18cqw);width:17.5%;background:#fff3;transform:skewX(-25deg)}
+#charge::after{content:"";display:block;width:calc(100% * var(--fill));height:100%;background:#fff;box-shadow:0 0 10px #ffbbaa}
+#light{mix-blend-mode:screen}
+#race{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cut{opacity:0;background:linear-gradient(105deg,transparent 27%,#fd0800a6 41%,#ff3d28 48%,#fff0df 49%,#fff5e5 50%,#e50000 51%,#b50404a1 61%,transparent 70%)}
+#meter{position:absolute;width:19.2%;bottom:2%;left:2%;filter:drop-shadow(0 6px 10px #130001bf);pointer-events:none}
+#dial{display:block;width:100%;height:auto}
+header,footer{position:absolute;display:flex;align-items:center;gap:8px;right:max(3.3vw,env(safe-area-inset-right));z-index:2}
+header{top:max(3.7svh,env(safe-area-inset-top))}
+footer{bottom:max(4.2svh,env(safe-area-inset-bottom));gap:24px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;min-width:44px;border:0;padding:0 10px;background:transparent;font:600 14px/1.2 inherit;font-family:inherit;letter-spacing:.05em;color:#fff;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 1px 2px #28000080)}
+button:focus-visible{outline:2px solid white;outline-offset:2px}
+button:hover{color:#ffdedc}
+button svg{width:19px;height:19px;flex-shrink:0}
+#auto{font-size:13px;font-weight:600}
+#sound{border-radius:50%;background:#22000359;border:1px solid #fff5}
+#sound[aria-pressed="true"] #mute{display:none}
+#action{touch-action:none;min-width:130px;letter-spacing:.08em;font-size:15px;font-weight:700;padding:0}
+#action svg{width:39px;height:39px}
+#arc{stroke-dashoffset:calc(1 - var(--fill))}
+nav{display:flex}
+nav button{position:relative;opacity:.72;font:italic 700 15px/1 Arial,sans-serif;font-variant-numeric:tabular-nums}
+nav button[aria-pressed="true"],nav button:hover{opacity:1}
+nav button[aria-pressed="true"]::after{content:'';position:absolute;bottom:4px;width:23px;height:3px;transform:skew(-22deg);background:currentColor}
+#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+@media(max-aspect-ratio: 4/3){
+  header,footer{right:5vw;left:5vw}
+  header{top:calc(50% - 28.14vw - 58px);justify-content:flex-end}
+  header:before{content:"//   REDLINE";margin-right:auto;font:italic 900 17px/1 Arial;letter-spacing:-.04em}
+  footer{top:calc(50% + 28.14vw + 14px);bottom:auto;justify-content:space-between;gap:6px}
+  #experience{background:linear-gradient(170deg,#140103 5%,#720409 45%,#390205 62%,#0d0102 94%)}
+  #meter{width:25%;bottom:1%}
+}
+@media(max-aspect-ratio:1/1){
+  header{top:max(22px,env(safe-area-inset-top))}
+  footer{top:calc(50% + 28.14vw + 32px);flex-direction:column;gap:clamp(8px,4vh,30px)}
+  #action{font-size:18px;gap:16px}
+  #action svg{width:52px;height:52px}
+  nav{gap:14px}
+}
+@media(max-height:550px) and (orientation:landscape){
+  footer{right:2vw;left:auto;bottom:3px;top:auto;gap:9px;background:#2302029e;border-radius:4px;padding:0 4px}
+  header{left:auto;right:2vw;top:4px}
+  header:before{display:none}
+  #action{font-size:12px;min-width:95px}
+  #action svg{width:27px;height:27px}
+  nav button{font-size:13px;min-width:36px}
+}

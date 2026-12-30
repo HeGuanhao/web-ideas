@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REDLINE / 人物与空间测试</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:white;color:#111;font:14px system-ui,"Microsoft YaHei",sans-serif}
+main{display:grid;min-height:100svh;place-content:center;justify-items:center;gap:18px;padding:12px 0}
+#frame{position:relative;width:min(100vw,calc((100svh - 107px) * 1.7768),1780px);aspect-ratio:1672/941;overflow:hidden;isolation:isolate;container-type:inline-size}
+#art,#stage{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+#stage{filter:drop-shadow(var(--dx,3cqw) var(--dy,2cqw) var(--blur,.38cqw) #19040678)}
+[hidden]{display:none!important}
+button{appearance:none;background:transparent;border:none;cursor:pointer;font:inherit;color:inherit;min-height:44px}
+button:focus-visible{outline:3px solid #ef210e;outline-offset:2px}
+#handle{position:absolute;left:36%;top:54%;width:29%;height:46%;touch-action:none;cursor:grab}
+#handle:active{cursor:grabbing}
+#take{position:absolute;bottom:0;left:0;width:37%;height:17%}
+footer,nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+footer{width:min(100%,1440px);gap:8px 32px;padding:0 12px}
+nav{gap:4px}
+nav button{font-weight:600;padding:0 14px;border-radius:3px}
+nav button:hover{background:#eee}
+nav button[aria-pressed=true]{background:#121212;color:white}
+nav b{font:italic 800 13px Arial;margin-right:7px;color:#c7160c}
+nav button[aria-pressed=true] b{color:#ff5a4f}
+#hint{font-size:13px;color:#555;min-width:240px;text-align:center}
+@media(max-width:580px){nav button{font-size:12px;padding:0 7px}nav b{font-size:11px;margin-right:3px}main{gap:12px}footer{padding:0 2px}}
+</style>
+<main>
+  <div id="frame">
+    <img id="art" src="01-take-the-key.png" draggable="false" alt="车手递出钥匙">
+    <canvas id="stage" aria-hidden="true" hidden></canvas>
+    <button id="handle" aria-label="拖动钥匙，点按拿起或放回，方向键旋转" hidden></button>
+    <button id="take" aria-label="拿起钥匙" hidden></button>
+  </div>
+  <footer>
+    <nav aria-label="镜头选择">
+      <button aria-pressed="false"><b>00</b>角色设定</button>
+      <button aria-pressed="true"><b>01</b>递钥匙</button>
+      <button aria-pressed="false"><b>02</b>出框</button>
+      <button aria-pressed="false"><b>03</b>回望</button>
+    </nav>
+    <span id="hint" role="status">正在准备钥匙</span>
+  </footer>
+</main>
+<script src="../../vendor/three.min.js"></script>
+<script src="key.js"></script>
+</html>
