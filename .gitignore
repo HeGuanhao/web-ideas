@@ -1,0 +1,20 @@
+# Local tools and package caches
+node_modules/
+.npm/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Blender backups and generated caches. Keep .blend and exported .glb sources.
+*.blend[0-9]*
+*.blend@
+blendcache_*/
+*.tmp
