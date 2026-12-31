@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101011">
+  <title>REDLINE　/　车手灰模</title>
+  <link rel="stylesheet" href="review.css">
+  <link rel="preload" as="image" href="studio/three.png">
+  <script defer src="review.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="split" viewBox="0 0 24 24"><path d="M9 4H3v16h6M15 4h6v16h-6M12 2v20"/></symbol>
+    <symbol id="guide" viewBox="0 0 24 24"><path d="M3 5h18M3 19h18M2 12h3m3 0h3m3 0h3m3 0h2"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M3 17v4h18v-4"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+    <symbol id="pan" viewBox="0 0 24 24"><path d="M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+  </svg>
+  <header class="mast">
+    <h1>
+      <svg class="brand" viewBox="0 0 235 50" aria-label="REDLINE" role="img">
+        <g fill="currentColor" fill-rule="evenodd" transform="translate(16 1) skewX(-18)">
+          <path d="M0 0h21Q35 0 35 11v7q0 8-8 10l6 20H19l-4-18h-2v18H0zm13 10v11h5q4 0 4-4v-4q0-3-4-3zM39 0h29v10H52v8h14v10H52v10h16v10H39zM72 0h19q15 0 15 13v22q0 13-15 13H72zm13 10v28h3q5 0 5-5V15q0-5-5-5zM110 0h13v37h15v11h-28zM141 0h13v48h-13zM158 0h13l9 24V0h11v48h-12l-10-24v24h-11zM195 0h24v10h-12v8h11v10h-11v10h12v10h-24z"/>
+        </g>
+      </svg>
+      <span id="edition">车手灰模</span>
+    </h1>
+    <nav id="tabs" aria-label="审看模式">
+      <button data-mode="study" aria-pressed="true">三视图</button>
+      <button data-mode="turn" aria-pressed="false">环视</button>
+      <button data-mode="cabin" aria-pressed="false">驾驶位</button>
+      <button data-mode="detail" aria-pressed="false">造型细节</button>
+      <button data-mode="live" aria-pressed="false">彩色试渲</button>
+    </nav>
+    <a id="source" class="source" href="../driver.blend" download="driver.blend" title="下载可编辑的 Blender 源文件">
+      <svg><use href="#download"/></svg> <span>源文件</span> <small>.BLEND</small>
+    </a>
+  </header>
+  <main>
+    <div class="toolbar">
+      <div class="switcher" id="variants" role="group" aria-label="灰模状态"></div>
+      <div class="actions">
+        <button type="button" class="tool" id="guides" aria-pressed="false" title="标出眼线、鼻尖和下颌基准">
+          <svg><use href="#guide"/></svg><span>对位线</span>
+        </button>
+        <button type="button" class="tool" id="compare"><svg><use href="#split"/></svg>原稿对照</button>
+      </div>
+    </div>
+    <div class="artboard" id="artboard">
+      <div class="sheet" id="sheet" aria-label="同尺度正交三视图"></div>
+      <div class="single" id="single" hidden></div>
+    </div>
+    <div class="rail" id="rail" hidden></div>
+    <div class="mobile-index" id="mobile" hidden></div>
+  </main>
+  <footer>
+    <div class="caption"><i aria-hidden="true"></i><span id="meta">正交视图 · 视幅 368 mm</span></div>
+    <span class="usage" id="instructions">点击画面放大查看</span>
+    <div class="credit">BLENDER <span>/</span> CYCLES</div>
+  </footer>
+  <dialog id="viewer" aria-label="大图审看">
+    <div class="lightbox">
+      <div class="dialog-head">
+        <span id="title" aria-live="polite"></span>
+        <button class="tool" id="toggle-art" aria-pressed="false"><svg><use href="#split"/></svg>原稿对照</button>
+        <button class="icon" id="dismiss" aria-label="关闭大图" title="关闭 Esc"><svg><use href="#close"/></svg></button>
+      </div>
+      <div id="panes">
+        <section id="art-panel" hidden>
+          <span id="ref-label">原始设定</span>
+          <button id="show-sheet" hidden>查看全稿</button>
+          <div class="viewport"><div id="plate"><div id="cutout">
+            <img id="reference" alt="原始设定" draggable="false">
+          </div></div></div>
+        </section>
+        <section id="model-panel"><span id="model-label">Blender 灰模</span><div class="viewport"><img id="proof" alt="人物灰模" draggable="false"></div></section>
+      </div>
+      <div class="dialog-bottom">
+        <div class="pager">
+          <button class="icon prev" id="previous" aria-label="上一张"><svg><use href="#next"/></svg></button>
+          <output id="count">01 / 03</output>
+          <button class="icon" id="next-frame" aria-label="下一张"><svg><use href="#next"/></svg></button>
+        </div>
+        <span class="usage">滚轮或双指缩放　·　拖动平移　·　双击重置</span>
+        <div class="zoom">
+          <button class="icon" id="minus" aria-label="缩小">−</button>
+          <button id="ratio" title="重置缩放">100%</button>
+          <button class="icon" id="plus" aria-label="放大">+</button>
+          <a class="icon" id="original" target="_blank" rel="noopener" aria-label="在新标签中打开渲染原图" title="打开渲染原图"><svg><use href="#expand"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <noscript>
+    <a href="studio/front.png">正面</a> <a href="studio/three.png">四分之三</a>
+    <a href="studio/profile.png">侧面</a> <a href="seated/seat.png">车内近景</a>
+  </noscript>
+</body>
+</html>

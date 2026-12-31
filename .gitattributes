@@ -7,3 +7,9 @@
 *.woff2 binary
 *.mp4 binary
 *.webm binary
+
+# Generated offline copies have their own editable GLB, JPG and PNG sources.
+redline/models/driver-web.js -diff linguist-generated=true
+redline/textures/maps.js -diff linguist-generated=true
+redline/wallpaper/thumbnails.js -diff linguist-generated=true
+redline/models/breeze.js -diff linguist-generated=true

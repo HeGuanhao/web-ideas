@@ -5,6 +5,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import '../src/studio.js';
 import '../src/portrait.js';
 import '../src/driver.js';
+import './reference-trim.mjs';
 import '../src/roadster.js';
 
 // Three r160 uses FileReader for the binary container, which Node lacks.

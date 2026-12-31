@@ -2,14 +2,14 @@
 
 这个仓库按作品分目录。每个目录独立保存网页入口、设计稿、三维资产和接手说明。
 
-## 01　[REDLINE · 凝住一秒](redline/)
+## 01　[REDLINE · 破镜](redline/)
 
-[![REDLINE 整车视觉定稿，黑色老式敞篷车和白发车手](redline/art/01-redline.png)](redline/)
+[![红色影棚里，白发车手左手搭在黑色敞篷车的车门上](redline/blender/review/live/poster-12.webp)](redline/)
 
-红、黑、白三色的互动汽车海报。图为视觉定稿，网页处于实时 3D 原型阶段。
+白发车手、黑色复古敞篷车和一面即将破碎的玻璃。拖动环视，滚轮靠近，按空格看破镜镜头。可以把喜欢的角度保存为照片，再导入随鼠标轻微转动的 Windows 动态壁纸。
 
-[接手说明](redline/HANDOFF.md) · [文件导航](redline/README.md) · [三维资产](redline/models/)
+[使用说明](redline/README.md) · [短片和高清原图](redline/media/) · [Blender 工程与试渲](redline/blender/) · [设计稿](redline/art/) · [制作交接](redline/HANDOFF.md)
 
-把仓库克隆到本机，直接用浏览器打开 `redline/index.html`。如果要改角色，先看 `redline/review.html`。GitHub 的文件页只显示源代码。
+克隆仓库后用支持 WebGL 2 的浏览器打开 `redline/index.html`，无需安装依赖。修改角色前先看 `redline/blender/review/index.html`，按 5 查看新版，按 R 对照原稿。GitHub 文件页只显示源码。
 
 后续作品可以与 `redline/` 平级添加，独立维护各自的资源和依赖。

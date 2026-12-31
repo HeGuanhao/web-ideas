@@ -2,11 +2,19 @@
   "name": "redline-transfer-tools",
   "private": true,
   "version": "1.0.0",
-  "description": "将网页三维原型导出为可导入 Blender 的静态参考网格",
+  "description": "REDLINE 角色检查、座舱导出和网页回放测试",
   "scripts": {
     "export": "node export.mjs",
-    "check": "node check.mjs"
+    "check": "node check.mjs",
+    "cabin": "node build-cabin.mjs"
   },
-  "engines": { "node": ">=18" },
-  "dependencies": { "three": "0.160.1" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "three": "0.160.1"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  }
 }

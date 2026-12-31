@@ -1,62 +1,57 @@
-# REDLINE 接手说明
+# REDLINE 制作交接
 
-## 复制给下一台机器上的助手
+**当前版本**　白发黑框车手左手搭门、右手扶轮，网页、Windows 动态壁纸和 Blender 彩色工程共用这一坐姿。作品是可自由取景的实时 3D 展示。保留红黑白、复古敞篷车和单次破镜的节奏，避免增加驾驶操作、赛道、自动连播和强制镜头。
 
-> 请在 GitHub 私有仓库 `HeGuanhao/web-ideas` 的 `redline/` 目录继续制作。先读 `redline/HANDOFF.md`，在浏览器查看 `index.html` 和 `review.html`，对照 `art/00-driver.png`、`art/01-redline.png` 和 `art/02-close-up.png`。这是一个红黑白、可转动和缩放的实时 3D 互动网页。保留白发黑框车手、黑色复古敞篷车与正常人车比例。不要做驾驶游戏、循环赛道或强制裸眼出屏。
->
-> 我认可的是静态设计稿里的角色和车，当前网页里用代码拼出的角色还不满意。第一轮请在 Blender 里导入 `models/redline-blockout.glb` 作尺度和坐姿参照，新建独立角色，先做头部、肩颈、上半身和握方向盘的双手。提交正面、四分之三、侧面三张统一尺度的灰模试渲，加一张坐进车内的近景，和设定对比后再推进。别先花时间加碎片和特效。保留可编辑的 .blend 源文件，后面导出新 GLB，接回现有网页的整车、车手、内饰三个机位。旧文件保留作对照。Git 提交标题和正文使用中文。
+## 换机先看
 
-## 换机第一步
+1. 克隆 `HeGuanhao/web-ideas`，进入 `redline`。本目录保留工程、运行素材、制作脚本和 [高清原件](media/README.md)。不用复制旧电脑上的 `outputs`、`node_modules` 或 `blender/scratch`。可直接打开网页，复核与打包步骤见 [运行说明](README.md)。
+2. 先看 [运行说明](README.md) 和 [互动网页](index.html)。从车手按 5 看细节，按 3 看内饰，按 4 观察碎片，再按空格继续。按 End 回到时间线末尾。左上角子镜头跟随当前机位切换。
+3. 对照 [角色](art/00-driver.png)、[全车](art/01-redline.png)、[近景](art/02-close-up.png) 和 [车尾](art/03-departure.png)。静态原稿已经认可。保持透明镜片、琥珀色视线、眼下痣、颊纹、银红耳环、双白袖纹和红色领扣。下颌要有转折，嘴角仅保留轻微笑意。
+4. 进入 [彩色审看页](blender/review/index.html#live)，按 R 同看原稿。当前工作源是 [driver-live.blend](blender/driver-live.blend)。[driver.blend](blender/driver.blend) 保留双手握盘的灰模阶段。[review.html](review.html) 单独保留旧程序半身的三视角校对。
 
-```sh
-git clone https://github.com/HeGuanhao/web-ideas.git
-cd web-ideas/redline
-```
-
-使用有权访问私有仓库的 GitHub 账号。打开 [主页面](index.html) 和 [三视角校对页](review.html)，也可参考 [运行说明](README.md)。这两页直接使用目录内的 Three.js，浏览不依赖 Blender。请连同 `art/`、`src/`、`vendor/` 一起保留。
-
-## 已有内容
-
-| 资产 | 现状 |
-| --- | --- |
-| [人物造型](art/00-driver.png) 与 [驾驶位近景](art/02-close-up.png) | 静态设定。成人男性，白色侧分发束、粗黑方框透明眼镜、眼下痣、脸颊短线、红银耳环、黑色双白条夹克和红领扣。以这些图为准 |
-| [全车](art/01-redline.png) 与 [车尾](art/03-departure.png) | 黑色老式敞篷车、细红腰线、镀铬、圆车灯、钢丝辐条轮、酒红座椅、木方向盘。保留车手坐低、眼睛在风挡上沿以下的关系 |
-| [当前 v4](index.html) | 浏览器实时生成车、半身车手、灯光效果、地面倒影和立体字。支持拖动环视、滚轮或双指缩放、平移、时间线和三个机位。主画面由代码绘制，设计手记展示静态稿 |
-| [校对工具](review.html) | 同步旋转三个视角，切换灰模、上色、线框，单独隐藏眼镜、头发和肩颈。当前读取程序角色 |
-| [早期版本](archive/) | v1 是构图探索，v2 是递钥匙实验，v3 是点火及追车实验。保留作历史参考，后续沿 v4 推进 |
-
-## 带进 Blender 的资产
-
-在 Blender 使用文件菜单的导入功能，选择 glTF 2.0。先导入整车。两个文件里都有车手，若将单独角色再次导入同一场景，记得单独分组。
+## 资产和边界
 
 | 文件 | 用途 |
 | --- | --- |
-| [redline-blockout.glb](models/redline-blockout.glb) | 整车和就座车手，保留车身、四个车轮、车手层级。外包尺寸约为长 4.665 米、宽 1.950 米、高 1.314 米，包含保险杠、轮毂、车手等突出部分 |
-| [driver-blockout.glb](models/driver-blockout.glb) | 独立半身，重置了头部转角和整体位置，适合正侧面对照。可分别隐藏 Pilot 下的 Jacket、Head，以及头部下的 Face、Eyeglasses、Swept hair |
+| [整车比例](models/redline-blockout.glb) · [旧角色比例](models/driver-blockout.glb) | 初始 glTF 2.0 参考。车长 4.665 米、宽 1.950 米，包含外露件。网页 Y 向上，车头朝 −Z。旧网格保留在 Blender 隐藏集合，方便检查尺度 |
+| [彩色源文件](blender/driver-live.blend) | Blender 5.3.1，五个场景。默认打开 02 Seated。12 帧观察静风，27–28 帧反射性眨眼，35 帧看风压。贴图已打包。制作和重建见 [Blender 说明](blender/README.md) |
+| [实时车手](models/driver-web.glb) | 37 个网格，842,231 个三角面，含下半身、方向 UV、烘焙受光与形态键。RGB 外观、颈部权重、视线和风的回放还依赖项目着色器与动作数据。通用 glTF 查看器只能近似还原 |
+| `models/driver-web.js` · `models/breeze.js` | 前者内嵌与 GLB 逐字节相同的压缩模型。后者是安静状态的 420 个样本。网页从这里加载，修改单独的 GLB 后需要同步内嵌文件。请一起更新本次烘焙的三个文件 |
+| [材质来源](textures/README.md) | 皮革和针织各含颜色、切线空间法线、遮蔽与粗糙度等贴图。网页使用 `textures/maps.js`。修改原图后先运行 `python tools/maps.py` |
+| [成片与原图](media/README.md) | 20 秒无声 MP4、十张带机位数据的网页原图和两张 Cycles 静帧。打包脚本只读取这些原件，不重算渲染 |
+| [旧版本](archive/) | 早期构图、递钥匙、点火和追车实验，独立存档 |
 
-这两个文件从网页几何导出，只提供静态三角网格、层级和近似的标准材质。原场景每单位一米，Three.js 中 Y 向上，车头朝 −Z。导入器会转换坐标轴。先核对整车长度，不要直接把头部局部毫米数值当成米。模型没有生产级布线、成品 UV、骨骼、权重、表情、动作或完整下半身。自定义反光、场景灯光、地面、机位和时间线留在网页代码里。
+## 定位代码
 
-**尚无手工雕刻的 .blend 文件。** 两个 GLB 已通过 Three.js 回读和几何检查。交接时本机未装 Blender，尚未在 Blender 内做导入及试渲验证。
-
-## 下一轮按这个顺序做
-
-1. **角色灰模。** 正交正面、四分之三和侧面使用相同比例。先关掉头发、眼镜，比较颅顶、眉弓、眼窝、鼻尖、下颌转角和耳位。当前脸颊有水平折痕，下巴尖，颈肩衔接生硬。优先修轮廓和眼神。再打开黑框和头发，消除等距发片、镜框压眉和穿插。
-2. **驾驶位关系。** 锁住车身和座椅尺寸，检查骨盆支撑、肩线、肘腕和手指环握。现有袖子、手套和立领仍是简化几何。放大人物时移动镜头，保持头身比。暂时只需做可见范围，若镜头会露出腿再补全。
-3. **成品角色。** 造型确认后，整理眼口与关节布线、UV、烘焙与分色材质，做坐姿绑定和必要的眨眼、回头测试。分别检查中性光灰模、红色影棚灯光和浏览器中的效果。建议另存至 `blender/driver.blend`，导出到 `models/driver.glb`。
-4. **内饰。** 目前有基础方向盘、简化圆表、座椅和风挡。细做木纹方向盘、金属辐板、刻度和指针、皮革缝线、挡把与门板。用内饰机位检查穿模和近景精度。
-5. **网页接入。** v4 暂时没有 GLB 加载逻辑。用匹配版本的 GLTFLoader 替换程序角色，保留加载失败回退，主页面和校对页同时更新。若使用外部模型加载，请通过本地 HTTP 服务测试。验证手机、桌面和缩放极限。
-6. **最后再做动作。** 参考里最吸引人的是物件突然慢下来后还能转动镜头看遮挡。可选少数有厚度、能折射的碎片和弯折的海报，沿可回放轨迹展开。构图要先服务于人和车。旧版追车、玻璃和广告牌效果没有通过，当前 v4 尚未实现这组道具。
-
-## 从哪里改代码
-
-| 路径 | 内容 |
+| 入口 | 位置 |
 | --- | --- |
-| [src/main.js](src/main.js) | 机位、拖动与缩放、回放、设计手记。搜索 `RedlineCar` 和 `car.driver.head` 找到替换角色时需要适配的地方 |
-| [src/driver.js](src/driver.js) · [src/portrait.js](src/portrait.js) | 肩颈、袖子、手套、头部、眼镜和发型的程序几何 |
-| [src/roadster.js](src/roadster.js) | 车、车轮与基础内饰，末尾组装车手 |
-| [src/studio.js](src/studio.js) · [src/set.js](src/set.js) | 材质、影棚、反光与字标 |
-| [src/review.js](src/review.js) | 角色校对页。现在按子节点顺序开关部位，换模型后建议按节点名称寻找 |
-| [src/cockpit.js](src/cockpit.js) · [src/objects.js](src/objects.js) | 预留入口。目前前者仅有注释，后者为空组 |
-| [tools/export.mjs](tools/export.mjs) · [tools/check.mjs](tools/check.mjs) | 重新生成和检查参考 GLB。不要用原型导出脚本覆盖正式模型 |
+| 取景与交互 | [main.js](src/main.js) 管理输入、机位、触控、焦点与暂停。[sequence.js](src/sequence.js) 定义子镜头、秒数和破镜取景时刻。[framing.js](src/framing.js) 用车身外轮廓做透视取景 |
+| 车手 | [pilot.js](src/pilot.js) 解包本项目 GLB 和权重，驱动眨眼、呼吸、颈部、眼神、发束和衣片。[atelier.js](src/atelier.js) 管理 GGX、贴图和柔影。[contact.js](src/contact.js) 在载入时从左手和衣袖三角面计算局部距离场，用于车门漆面和镀铬条的接触与反射。换姿势后要复核范围。旧的 driver.js、portrait.js 仍供历史校对使用 |
+| 车身与座舱 | [roadster.js](src/roadster.js) 装配底盘、车轮和车手。[coachwork.js](src/coachwork.js) 处理外饰、灯和后视镜。[cockpit.js](src/cockpit.js)、[dials.js](src/dials.js)、[upholstery.js](src/upholstery.js) 处理内装、仪表和皮座椅 |
+| 影棚 | [studio.js](src/studio.js)、[set.js](src/set.js)、[develop.js](src/develop.js) 处理车漆、影棚反射、地面、投影、HDR、边线、泛光与车灯光束。使用支持的多重采样数。局部体积光只出现在破镜镜头，避免遮住人脸 |
+| 玻璃 | [fracture.js](src/fracture.js) 建立 1,071 块有厚度的碎片与 456 枚细屑。[objects.js](src/objects.js) 负责传播、折射、旋转、下落和淡出。轨迹可正反向拖动，调过的速度让主碎片避开破镜主镜头里的眼睛 |
+| 拍摄 | [prints.js](src/prints.js) 管理冲印、预览与导入。[postcard.js](src/postcard.js) 读写带 CRC 的 PNG 文本记录。修改字段或范围时同步 [Photograph.cs](wallpaper/Photograph.cs) 和回读测试 |
+| 桌面 | [Backdrop.cs](wallpaper/Backdrop.cs) 处理托盘、显示器、坐标、暂停、渲染档和窗口恢复。[ShellSurface.cs](wallpaper/ShellSurface.cs) 处理 Windows 桌面图层。桌面不可用时退回预览窗口。应用仅在用户主动选择时保存取景偏好 |
 
-可查阅 [Blender Studio 风格化角色工作流](https://studio.blender.org/training/stylized-character-workflow/) 和 [Blender glTF 2.0 导出说明](https://docs.blender.org/manual/en/4.2/addons/import_export/scene_gltf2.html)。
+## 复核与发布
+
+从 `redline` 运行 [README](README.md) 中的安装、检查和打包命令。测试覆盖本地链接、脚本语法、GLB 与网页压缩包的一致性、破镜几何、动作权重、镜头遮挡、透视构图、取景参数和桌面切换。近景审看仍要靠实际画面。
+
+- **人物**　从左右极限观察黑框和鼻托。切到「后颈」看发根覆盖和发尾延迟，再切到「手套」检查指节、透气孔和袖口。网页中鼠标先带动视线，头颈和镜头跟随。当前是为这一坐姿制作的局部变形，换手势前需重新安排接触和衣片。
+- **内饰**　「全景」看门板、木饰、挡杆、手刹和地毯。「脚舱」看鞋底、踏板和脚垫。低位镜头使用专门的近裁平面，离开时切镜以免穿过仪表台。
+- **破镜**　一次约 5.59 秒。默认定格位于约 3.55 秒。改变玻璃速度或相机轨迹时，一并复核 [视线检查](tools/check-aperture.mjs) 和 [构图检查](tools/check-framing.mjs)，实机查看鼠标两端和竖屏。这些检查针对预设视角，自由转到碎片背后当然会发生遮挡。
+- **桌面**　先用 `Preview.exe` 检查鼠标和构图，再试托盘。重新构建时，可给 `python wallpaper/build.py dist/REDLINE-Wallpaper --test` 追加一张由网页保存的 PNG 路径。测试会在独立的本地父子窗口验证 WebView2，不改用户桌面。程序未签名。
+- **反光与采样**　`studioStrip` 根据反射方向在相邻像素间的变化过滤细长高光。壁纸的节能、均衡、高分辨率档分别限制为约 120、275 和 884 万像素。在 1 倍屏幕上，后两档会在预算内提高小窗口采样。玻璃的额外多重采样仅用于非触控、非节能且渲染尺寸不超过 280 万像素的壁纸，离开破镜机位会释放这部分显存。
+- **壁纸取景册**　[wall.js](src/wall.js) 和 [缩略图](wallpaper/thumbnails.js) 用于窗口预览和浏览器，后台桌面只通过托盘切换。键位按 1 到 9 再到 0 对应内部编号 0 到 9。主网页的五组机位保持独立。更新 [十张横幅原图](media/views/) 后，运行 `node tools/build-wall-thumbs.mjs` 重新生成小图。
+- **移交**　保留 art、blender、media、models、textures、src、tools、wallpaper、vendor 和归档。忽略缓存、依赖、临时渲染、可重建的发行包及 Blender 自动备份。需要提交时按项目习惯用中文写 Git 标题与说明。
+
+## 可选的短片输出
+
+[film.py](tools/film.py) 在本机开一个一次性的输出页面，[film.js](tools/film.js) 按固定时钟使用同一套几何、摄影机和着色器，先拍破镜，再切到人物、皮手套、内饰、车尾和海报。成片为 20 秒无声 MP4。FFmpeg 能从 PATH 找到时可跳过第一步。
+
+```powershell
+python -m pip install --no-deps --target blender/scratch/encoding imageio-ffmpeg==0.6.0
+python tools/film.py --width 3200 --fps 60 --samples 4
+```
+
+打开命令打印的本地地址，点「渲染短片」。保持终端运行，帧只在本机传输。导出页中断后可重新打开同一地址继续。成片位于 `blender/scratch/REDLINE-Motion.mp4`，完成时本地服务自动结束。低成本分镜检查可用 `--width 960 --fps 2 --samples 1 --output blender/scratch/demo.mp4`。网页和壁纸运行时都不调用 FFmpeg。

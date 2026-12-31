@@ -1,0 +1,16 @@
+# Local caches and outputs. Keep the authored .blend and GLB files.
+/dist/
+node_modules/
+__pycache__/
+.venv/
+.env
+.env.*
+*.py[cod]
+*.part
+*.log
+*.tmp
+*.blend[0-9]*
+*.blend@
+blendcache_*/
+.DS_Store
+Thumbs.db

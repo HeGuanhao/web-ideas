@@ -1,6 +1,6 @@
 // A small studio in world space. All surface shaders output display-referred RGB.
 // The same soft boxes and flags are reflected by the body, brightwork and props.
-globalThis.RedlineStudio = function(T) {
+globalThis.RedlineStudio = function(T,atelier) {
   'use strict';
   const {sin,cos,sqrt,abs,PI,exp,max,min}=Math, TAU=2*PI;
   const vec=(...a)=>new T.Vector3(...a), sat=a=>min(1,max(0,a));
@@ -80,6 +80,16 @@ globalThis.RedlineStudio = function(T) {
     float band(float a,float x,float width,float blur){
       return 1.-smoothstep(width,width+blur,abs(a-x));
     }
+    // Convolve both edges of the narrowest studio lights with the projected
+    // pixel footprint. A strip keeps its integrated brightness as the view
+    // turns over a tiny radius, e.g. a rim, wiper or piece of chrome.
+    float studioStrip(float a,float x,float width,float blur){
+      float f=min(.784,fwidth(a));
+      float r=sqrt(.25*blur*blur+.279*f*f);
+      float w=width+.5*blur;
+      float d=a-x;
+      return smoothstep(-r,r,d+w)-smoothstep(-r,r,d-w);
+    }
     float sat(float x){return clamp(x,0.,1.);}
     vec3 facing(vec3 n,vec3 eye){n=normalize(n);return n*sign(dot(n,eye));}
     vec3 env(vec3 r,vec3 p,float blur) {
@@ -93,59 +103,87 @@ globalThis.RedlineStudio = function(T) {
       sky*=1.-.94*band(a,.40,.105,.1+w);
       sky*=1.-.74*band(u,.23,.16,.06+w)*smoothstep(.1,.7,b);
       sky+=vec3(1.,.975,.934)*(
-        1.55*band(a,.675,.065,w)*smoothstep(-1.,-.34,d.x)+
-        2.20*band(b,.48,.035,w)*smoothstep(.25,.7,d.z)+
-        1.48*band(b,.87,.016,w)*smoothstep(-.98,-.60,d.z)+
-        1.03*band(u,-.75,.035,w)*smoothstep(.04,.1,a)+
-        .90*band(b,.14,.016,w)*smoothstep(-.02,.3,d.x)+
-        .82*band(d.z,-.825,.022,w)*smoothstep(.03,.37,a));
+        1.55*studioStrip(a,.675,.065,w)*smoothstep(-1.,-.34,d.x)+
+        2.20*studioStrip(b,.48,.035,w)*smoothstep(.25,.7,d.z)+
+        1.48*studioStrip(b,.87,.016,w)*smoothstep(-.98,-.60,d.z)+
+        1.03*studioStrip(u,-.75,.035,w)*smoothstep(.04,.1,a)+
+        .90*studioStrip(b,.14,.016,w)*smoothstep(-.02,.3,d.x)+
+        .82*studioStrip(d.z,-.825,.022,w)*smoothstep(.03,.37,a));
       sky+=vec3(1.1,.075,.065)*(band(a,.045,.015,.19)+band(d.z,.86,.008,.09)*.6);
       vec3 lower=mix(vec3(.02,.011,.022),vec3(.80,.018,.04),smoothstep(-.85,-.24,d.y));
       lower*=.25+.75*band(d.y,-.32,.05,.13+blur);
-      lower+=vec3(.92,.52,.45)*band(d.y,-.56,.014,w);
+      lower+=vec3(.92,.52,.45)*studioStrip(d.y,-.56,.014,w);
       return mix(lower,sky,smoothstep(-.13,-.075,d.y));
     }
     float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.55);}
-  `;
+  `+(atelier?.brdf||'');
   const vertex=`
     varying vec3 wp,wn;
     varying vec2 tex;
     void main(){
       tex=uv;
-      vec4 pos=modelMatrix*vec4(position,1.);
+      vec4 at=vec4(position,1.);
+      vec3 nr=normal;
+      #ifdef USE_INSTANCING
+        at=instanceMatrix*at;
+        mat3 stretch=mat3(instanceMatrix);
+        nr/=vec3(dot(stretch[0],stretch[0]),dot(stretch[1],stretch[1]),dot(stretch[2],stretch[2]));
+        nr=stretch*nr;
+      #endif
+      vec4 pos=modelMatrix*at;
       wp=pos.xyz;
-      wn=normalize(normalMatrix*normal)*mat3(viewMatrix);
+      wn=normalize(normalMatrix*nr)*mat3(viewMatrix);
       gl_Position=projectionMatrix*viewMatrix*pos;
     }`;
   const lamp={value:.58},sweep={value:0};
   const base=`
+    ${atelier?.contact?.shader||''}
     uniform vec3 color;
     uniform float lamp,sweep;
     void main(){
       vec3 V=normalize(cameraPosition-wp),N=facing(wn,V),R=reflect(-V,N);
       float nv=sat(dot(N,V)),rim=pow(1.-nv,3.),h=sat(N.y*.5+.5);
-      vec3 L=normalize(vec3(-.51,.72,-.47));
+      vec3 L=lampDir;
+      vec3 settled=wp-carOffset;
       float key=max(0.,dot(N,L)),back=max(0.,dot(N,vec3(.19,.63,.72)));
       float ao=smoothstep(.02,.45,wp.y);
       vec3 fill=vec3(.52,.42,.41)+h*vec3(.4,.39,.41)+key*.27;
       vec3 C=color;
+      #if FINISH==1 || FINISH==2 || FINISH==3 || FINISH==9 || FINISH>=15
+        float direct=visibility(wp,N,key);
+      #endif
       #if FINISH==1
         vec3 e=env(R,wp,.95);
-        vec3 flare=env(R,wp,.06);
-        float bright=smoothstep(.65,1.97,flare.g);
-        C=vec3(.032,.022,.03)+(.070+.062*rim)*e+(.048+.028*rim+.34*bright)*flare;
+        vec3 stripLight=env(R,wp,.06);
+        float bright=smoothstep(.65,1.97,stripLight.g);
+        C=vec3(.022,.016,.025)+(.070+.072*rim)*e+(.043+.054*rim+.274*bright)*stripLight;
+        // Wide roof reflections should stay a dark red gradient when
+        // looking down onto the convex deck, not obliterate the shut lines.
+        float above=smoothstep(.38,.94,V.y)*smoothstep(.49,.93,N.y);
+        vec3 lacquer=vec3(.039,.025,.038)+vec3(.106,.029,.04)*smoothstep(-.54,.83,N.x);
+        lacquer+=vec3(.112,.039,.047)*band(R.z,-.344,.047,.433);
+        lacquer+=vec3(.169,.099,.094)*band(R.x,.255,.009,.126);
+        lacquer+=vec3(.521,.219,.176)*band(R.x+.09*R.z,-.429,.005,.031);
+        C=mix(C,lacquer*.684+.068*e,.93*above);
+        C*=1.-.248*smoothstep(1.86,2.116,settled.z)*smoothstep(.28,.92,abs(N.y));
         C*=.7+.30*ao;
-        C+=vec3(.32,.058,.044)*rim+vec3(.029,.023,.023)*key;
+        C+=vec3(.31,.037,.033)*rim+vec3(.023,.021,.024)*key;
+        C*=.66+.34*direct;
         C+=vec3(.33,.27,.21)*band(wp.z+wp.x*.61,sweep,.022,.40)*(.08+.7*rim+pow(h,5.));
+        float cove=band(N.y,-.242,.042,.235)*smoothstep(.16,.49,wp.y);
+        C+=vec3(.038,.006,.009)*cove;
       #elif FINISH==2
-        C=color*(.13+.66*env(R,wp,.23)+.18*env(R,wp,1.));
-        C+=.22*rim+pow(max(0.,dot(R,L)),64.)*.92;
+        C=color*(.127+.599*env(R,wp,.31)+.166*env(R,wp,1.));
+        C+=.158*rim+pow(max(0.,dot(R,L)),59.)*.71;
         C*=.61+.39*ao;
+        C*=.64+.36*direct;
+        C+=.105*expose(ggx(N,V,L,.27,vec3(.51)))*direct;
       #elif FINISH==3
         C=color*(.53+.71*key+.22*back)*(.65+.35*h);
         C+=vec3(.22,.20,.21)*pow(max(0.,dot(R,L)),12.)+vec3(.12,.095,.092)*rim;
         C+=vec3(.21,.015,.021)*pow(back,3.);
         C*=.38+.62*ao;
+        C*=.68+.32*direct;
       #elif FINISH==4
         C=color*fill+env(R,wp,.8)*(.052+.145*rim)+vec3(.11,.01,.016)*back;
       #elif FINISH==5
@@ -162,10 +200,19 @@ globalThis.RedlineStudio = function(T) {
         C+=vec3(.3,.08,.055)*smoothstep(.3,.68,back);
         C*=mix(.55,1.,smoothstep(.06,.15,nv));
       #elif FINISH==8
-        C=vec3(.24,.15,.17)+.83*env(R,wp,.1);
-        gl_FragColor=vec4(C,min(.78,.105+.37*rim+.24*C.g));return;
+        C=vec3(.211,.117,.128)+.43*env(R,wp,.20);
+        gl_FragColor=vec4(C,min(.347,.047+.197*rim+.117*C.g));return;
       #elif FINISH==9
-        C=vec3(1.,.025,.034)*(.59+.2*key+.21*lamp)+.35*env(R,wp,.38);
+        // Ruby pressed-glass Fresnel rings and the smaller marker below.
+        float marker=1.-step(.456,settled.y);
+        vec2 lens=vec2(abs(settled.x)-.611,settled.y-.529+.128*marker)/mix(.072,.03,marker);
+        float r=length(lens);
+        float lines=cos(r*62.83)*(1.-smoothstep(.018,.084,fwidth(r)));
+        float ribs=sin(57.*lens.x)*(1.-smoothstep(.019,.089,fwidth(lens.x)));
+        float fire=(.237+.31*max(0.,1.-r)+.117*lines+.05*ribs+.322*exp(-r*r*19.))*(1.-.61*marker);
+        C=vec3(.809,.008,.023)*(.71+.13*key+.14*lamp)+env(R,wp,.38)*.244;
+        C+=vec3(1.28,.55,.295)*fire*(.56+.44*nv);
+        C+=vec3(.919,.468,.401)*pow(nv,52.);
       #elif FINISH==10
         C=color*mix(vec3(.76,.67,.66),vec3(.969,.96,.952),smoothstep(-.05,.052,dot(N,L)));
         C+=vec3(.06,.045,.036)*smoothstep(.66,.91,key)+vec3(.24,.066,.033)*pow(back,3.);
@@ -190,13 +237,96 @@ globalThis.RedlineStudio = function(T) {
         C+=vec3(.085,.079,.077)*smoothstep(.895,.935,li)+vec3(.30,.02,.014)*pow(back,4.);
         C+=.12*env(R,wp,.87)*smoothstep(.1,.17,rim);
         C*=.5+.5*line;
+      #elif FINISH==15 || FINISH==18
+        vec3 wood=walnut(settled,color,FINISH==15?1.:0.);
+        float edge=.044+.079*rim;
+        float varnish=pow(max(0.,dot(vec3(-.24,.774,.585),N)),2.);
+        float interior=1.-smoothstep(.48,.975,settled.y);
+        C=wood*(.659+.445*key*direct+.128*h)*(.81+.19*direct);
+        C+=wood*vec3(.217,.182,.136)*interior+vec3(.096,.046,.023)*varnish;
+        C+=env(R,wp,.53)*edge+(.449-.267*interior)*expose(ggx(N,V,L,.32,vec3(.026)))*direct;
+        C+=vec3(.22,.061,.032)*back*rim;
+      #elif FINISH==16
+        C=color*(.49+.48*key*direct+.18*h);
+        C+=.40*expose(ggx(N,V,L,.4,vec3(.021)))*direct;
+        C+=env(R,wp,.32)*(.043+.069*rim);
+        C*=.66+.34*direct;
+      #elif FINISH==17
+        vec3 sampleRGB=hideSurface(N,settled,3.68,.79);
+        float seat=1.-smoothstep(.036,.51,settled.y-.235);
+        float baffle=1.-smoothstep(-.28,.21,settled.z);
+        float volume=.87+.13*smoothstep(.4,.98,settled.y)-.21*seat-.085*baffle;
+        C=leather(color,wp,N,V,sampleRGB,volume,direct,.979);
+        float saddle=smoothstep(.12,.32,color.r);
+        float scroll=smoothstep(.12,.556,settled.z);
+        float stripe=pow(max(0.,dot(N,normalize(vec3(.037,.734,-.679)))),3.);
+        C+=vec3(.125,.022,.021)*rim*.84;
+        C+=vec3(.174,.020,.027)*saddle*scroll*stripe*sampleRGB.x;
+        C+=vec3(.091,.025,.026)*saddle*scroll*pow(max(0.,N.y),3.)*sampleRGB.x;
+        C+=vec3(.06,.026,.022)*(1.-saddle)*(.43+.57*h)*sampleRGB.x*volume;
+        C+=vec3(.032,.013,.016)*saddle*sampleRGB.x*volume;
+      #elif FINISH==19
+        vec2 st=vec2(settled.x+settled.y*.54,settled.z+settled.y*.47)*3.66;
+        vec3 flecks=knitSurface(N,wp,st,1.1);
+        C=color*(.53+.32*h+.37*direct*key)*flecks.r;
+        C+=vec3(.047,.038,.039)*(.39+.61*key)*flecks.b*direct;
+        // Courtesy bulbs under the shelf cast a small pool of amber light.
+        vec2 toe=vec2((abs(settled.x)-.353)*3.76,(settled.z+.24)*3.85);
+        float pool=exp(-dot(toe,toe));
+        float filament=clamp(dot(N,normalize(vec3(.18,.69,-.721))),.17,1.);
+        C+=flecks.r*vec3(.225,.115,.069)*pool*filament;
+        C+=vec3(.034,.024,.029)*flecks.r;
+        C*=.918+.082*smoothstep(.16,.37,settled.y);
+      #elif FINISH==20
+        float grind=stain(settled.xy*vec2(801.,24.));
+        C=color*(.174+.39*env(R,wp,.66)+.23*env(R,wp,1.));
+        C+=.13*rim+pow(max(0.,dot(R,L)),39.)*.49;
+        C*=.78+.22*grind;
+        C*=.56+.44*direct;
+      #elif FINISH==21
+        // Continuous tread along the rolling direction. Suppress subpixel
+        // grooves instead of allowing them to strobe on the studio floor.
+        float u=tex.x*14.;
+        float pos=clamp(u-5.,0.,1.)+.159*clamp(u-6.,0.,3.)-.167*clamp(5.-u,0.,3.);
+        float face=smoothstep(2.07,4.97,u)*(1.-smoothstep(6.,9.21,u));
+        float s=tex.y*66.+.92*abs(pos-.5)+.091*sin(19.*pos);
+        float aa=min(.48,fwidth(s));
+        float cell=fract(s+.5)-.5;
+        float groove=1.-smoothstep(.018,.069+aa,abs(cell));
+        float tread=face*(1.-smoothstep(.23,.61,aa));
+        float ripple=sin(cell*44.)*groove;
+        vec3 dx=normalize(basis(N,wp,tex)[1]+vec3(.00001));
+        N=normalize(N+dx*.39*ripple*tread);
+        float diffuse=sat(dot(N,L));
+        vec3 glint=expose(ggx(N,V,L,.582,vec3(.013)))*direct;
+        float rings=sin(129.*u)*.022*(1.-smoothstep(.008,.06,fwidth(u)));
+        float skin=mix(1.+rings,.887,face);
+        vec3 col=color*(.345+.58*diffuse+.18*h+back*.18)*skin;
+        col+=glint*.711+.047*env(R,wp,.94)*(.41+rim)+vec3(.105,.021,.013)*rim;
+        col+=vec3(.11,.027,.016)*pow(back,5.);
+        C=col*(1.-.604*groove*tread)*(.71+.29*direct)*(.431+.569*ao);
+      #elif FINISH==23
+        C=vec3(.94,.025,.034)*(.704+.2*key+.078*lamp)+.197*env(R,wp,.51);
+        C*=.71+.29*direct;
+      #elif FINISH==22
+        // Drawn steel wire has a broad response on a screen-sized wheel.
+        C=color*(.291+.174*h+.202*key+.255*env(R,wp,.96))*(.67+.33*direct);
+        C+=pow(max(0.,dot(R,L)),11.)*.18*direct;
+      #endif
+      ${atelier?.contact?`
+      #if FINISH==1 || FINISH==2
+        C=sillLight(settled,R,C);
+      #endif
+      `:''}
+      #if FINISH!=0
+        C+=vec3(.317,.15,.092)*flare*(.2+.36*rim+.35*key);
       #endif
       gl_FragColor=vec4(C,1.);
     }`;
   function surface(name,hex,kind=0) {
     const transparent=kind===8||kind===13;
     const mat=new T.ShaderMaterial({name,side:T.DoubleSide,transparent,depthWrite:!transparent,
-      uniforms:{color:{value:new T.Color(hex).convertLinearToSRGB()},lamp,sweep},defines:{FINISH:kind},
+      uniforms:{color:{value:new T.Color(hex).convertLinearToSRGB()},lamp,sweep,...atelier?.uniforms},defines:{FINISH:kind},
       vertexShader:vertex,fragmentShader:common+base});
     mat.forceSinglePass=true;
     mat.userData={color:hex,kind};return mat;
@@ -204,10 +334,10 @@ globalThis.RedlineStudio = function(T) {
   const m={paint:surface('Obsidian coachwork',0x121018,1),chrome:surface('Polished nickel',0xfffaf6,2),
     alloy:surface('Brushed steel',0xb1adb4,2),rubber:surface('Sidewall',0x29272c,3),
     black:surface('Black rubber',0x110d12,3),ink:surface('Carbon',0x090609),
-    seam:surface('Seam',0x291418),red:surface('Vermilion enamel',0xff0714,9),
+    seam:surface('Seam',0x291418),red:surface('Vermilion enamel',0xff0714,23),
     lamp:surface('Fluted lens',0xffe9da,5),tail:surface('Ruby prism',0xff0914,9),
     glass:surface('Windscreen',0xecf5ff,8), hide:surface('Oxblood leather',0xb11922,4),
     wood:surface('Walnut',0x793115,4), ivory:surface('Ivory',0xfff5e7,7)};
   return {T,vec,group,mesh,box,oval,ring,tube,stick,patch,series,lathe,extrude,polygon,batch,
-    surface,common,vertex,lamp,sweep,m};
+    surface,common,vertex,lamp,sweep,m,atelier};
 };

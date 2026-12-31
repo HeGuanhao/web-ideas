@@ -1,0 +1,52 @@
+REDLINE  /  破镜
+白发车手　·　黑色敞篷车　·　红色摄影棚
+
+先解压整个 REDLINE 文件夹。
+
+01    直接看
+      双击 REDLINE.html。所有资源已嵌入，使用支持 WebGL 2 的浏览器并开启硬件加速。
+      如果只想先看动效，打开 REDLINE-Motion.mp4。20 秒，1080p，60 帧，无声。
+
+02    试镜头
+      鼠标拖动环视，滚轮靠近。按住 Shift 拖动画面可平移。双击局部放大，R 复位。
+      空格播放或暂停，滑杆可前后拖动。按 4 直接进入破镜定格，Esc 回到车手。
+      按 1 看整车与车尾，2 回到车手，3 看座舱与脚舱，5 看眼神、手套和后颈。
+      左上角可切换子镜头。H 隐藏或恢复界面。右上角「设计手记」可对照原稿。
+
+03    桌面壁纸
+      在 REDLINE-Wallpaper 文件夹里打开 Preview.exe，移动鼠标试视差。
+      单击画面或按 V 打开取景册，点一张缩略图即可切换。此功能在 Wallpaper.html 中同样可用。
+      1 整车　2 车手　3 座舱　4 破镜　5 眼神　6 车尾　7 俯视　8 手套　9 后颈　0 脚舱
+      右键预览画面，点「放到桌面图标下方」。直接打开 REDLINE.exe 也能进入桌面模式。
+      在托盘右键红色斜线图标可调节跟随、图标留白和渲染档位。双击暂停。
+      选「退出并恢复原桌面」即可结束。无需管理员权限，不设开机启动，不改系统壁纸文件。
+      两个 EXE 均未签名。适用于 Windows x64，需要 WebView2 Runtime 和 WebGL 2。
+      浏览器也可单独打开 Wallpaper.html 试鼠标跟随。更多说明见同目录的使用说明.txt。
+
+04    自己做壁纸
+      在 REDLINE.html 选角度，按 S 冲印无界面的取景照片，选择「保存 PNG」。
+      在 Preview.exe 或 Wallpaper.html 中按 O 打开原图，或使用桌面托盘的「载入取景照片」。
+      也可以把原图拖到浏览器里已打开的作品页面。照片中的数字记录会还原 3D 机位。
+      Views 内的十张 4K 照片可以照此试用。截图或重新编码的图片可能丢失取景记录。
+
+      REDLINE-Roadster     整车海报，无界面和标题
+      REDLINE-Overhead     俯视车身、红色座椅与方向盘
+      REDLINE-Driver       车手，左手搭门
+      REDLINE-Impact       破镜，碎片悬停
+      REDLINE-Departure    车尾，地面弧光
+      REDLINE-Cockpit      仪表台、中控和脚舱
+      REDLINE-Gaze         琥珀色虹膜、黑框和眉毛
+      REDLINE-Glove        皮手套、袖口与车门反光
+      REDLINE-Nape         后颈发层、握住方向盘的右手
+      REDLINE-Footwell     三块踏板、脚垫和皮鞋
+
+05    静态壁纸
+      Prints 内是 Blender Cycles 横版 3840 × 2160、竖版 1620 × 2880。
+      这两张图可直接设为静态壁纸，不含取景记录。
+
+使用 Three.js，许可见 three-LICENSE.txt。
+皮革与针织材质来自 Poly Haven，采用 CC0 许可。
+https://polyhaven.com/a/brown_leather
+https://polyhaven.com/a/knitted_fleece
+https://polyhaven.com/license
+Windows 组件保留 WebView2 原始许可与公告。

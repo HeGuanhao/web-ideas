@@ -3,54 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
-<title>REDLINE · 凝住一秒</title>
-<meta name="theme-color" content="#b20b17">
+<title>REDLINE · 破镜</title>
+<meta name="theme-color" content="#5a030c">
 <link rel="stylesheet" href="src/style.css">
+<script>if(location.hash==='#wallpaper'||new URLSearchParams(location.search).has('wallpaper'))document.documentElement.classList.add('wallpaper')</script>
 </head>
 <body>
-<main id="editorial">
-  <h1 class="sr">REDLINE 凝住一秒</h1>
+<main id="editorial" class="focused">
+  <h1 class="sr">REDLINE 破镜</h1>
   <canvas id="stage" tabindex="0" aria-label="红色摄影棚中的白发车手与黑色敞篷车。拖动环视，滚轮缩放，方向键旋转，空格播放。" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Space"></canvas>
   <header>
-    <div class="edition"><svg viewBox="0 0 54 28" fill="currentColor" aria-hidden="true"><path d="M13 1h11L12 27H1zm15 0h11L27 27H16zm15 0h8L39 27h-8z"/></svg><span>Motion Studies</span><span>Vol. 01</span></div>
+    <div class="edition">
+      <svg class="brand" viewBox="0 0 235 50" aria-label="REDLINE" role="img">
+        <g fill="currentColor" fill-rule="evenodd" transform="translate(16 1) skewX(-18)">
+          <path d="M0 0h21Q35 0 35 11v7q0 8-8 10l6 20H19l-4-18h-2v18H0zm13 10v11h5q4 0 4-4v-4q0-3-4-3zM39 0h29v10H52v8h14v10H52v10h16v10H39zM72 0h19q15 0 15 13v22q0 13-15 13H72zm13 10v28h3q5 0 5-5V15q0-5-5-5zM110 0h13v37h15v11h-28zM141 0h13v48h-13zM158 0h13l9 24V0h11v48h-12l-10-24v24h-11zM195 0h24v10h-12v8h11v10h-11v10h12v10h-24z"/>
+        </g>
+      </svg>
+      <span class="symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div role="group" id="inserts" hidden></div>
+    </div>
     <button class="quiet" id="open" aria-haspopup="dialog">设计手记 <svg viewBox="0 0 20 20"><path d="M3 10h14M10 3v14"/></svg></button>
   </header>
   <div class="rail">
     <div class="controls">
-      <button id="play" aria-label="播放" title="播放"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></svg></button>
-      <div class="timeline"><div class="time-label"><strong id="chapter">凝住一秒</strong><output id="tc" for="scrub">00.00</output></div><input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="转场进度"></div>
+      <button id="play" aria-label="播放破镜" title="播放破镜"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></svg></button>
+      <div class="timeline"><div class="time-label"><strong id="chapter">撞破玻璃</strong><output id="tc" for="scrub">00.00</output></div><input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="破镜时间线"></div>
     </div>
     <div class="help">
       <nav id="lenses" aria-label="选择机位">
-        <button aria-pressed="true" title="整车 · 1">整车</button>
-        <button aria-pressed="false" title="车手 · 2">车手</button>
-        <button aria-pressed="false" title="内饰 · 3">内饰</button>
+        <button aria-pressed="false" title="整车 · 1" data-lens="0">整车</button>
+        <button aria-pressed="true" title="车手 · 2" data-lens="1">车手</button>
+        <button aria-pressed="false" title="特写 · 5" data-lens="4">特写</button>
+        <button aria-pressed="false" title="内饰 · 3" data-lens="2">内饰</button>
+        <button aria-pressed="false" title="破镜定格 · 4" data-lens="3">破镜</button>
       </nav>
       <span id="hint">拖动环视　滚轮缩放</span>
     </div>
     <div class="tools">
-      <button id="restore" class="quiet" aria-label="复位视角" title="复位视角"><svg viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 1.6 7.1M4 4v6h6"/></svg><span>复位视角</span></button>
+      <button id="pan" class="quiet" aria-label="平移" aria-pressed="false" title="平移 · Shift 拖动"><svg viewBox="0 0 24 24"><path d="M2 12h20m-4-4 4 4-4 4M6 8l-4 4 4 4M12 2v20M8 6l4-4 4 4m-8 12 4 4 4-4"/></svg><span>平移</span></button>
+      <button id="restore" class="quiet" aria-label="复位视角" title="复位视角 · R"><svg viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 1.6 7.1M4 4v6h6"/></svg><span>复位</span></button>
+      <button id="shutter" class="quiet" aria-label="保存取景" title="保存取景 · S"><svg viewBox="0 0 24 24"><path d="M3 6.5H7.5L9 4h6l1.5 2.5H21a1 1 0 011 1V19a1 1 0 01-1 1H3a1 1 0 01-1-1V7.5a1 1 0 011-1Z"/><circle cx="12" cy="13" r="4.2"/></svg></button>
       <button id="full" class="quiet" aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
     </div>
   </div>
-  <div id="fail" hidden>此浏览器无法使用 WebGL。可打开设计手记查看定稿。</div>
-  <div id="loading">REDLINE</div>
+  <div id="fail" role="status" hidden>
+    <img id="backup" alt="白发车手右手握住木质方向盘，左手自然搭在敞篷车门上">
+    <p>当前显示静帧。启用 WebGL 2 后，重新打开页面即可自由观察。</p>
+  </div>
+  <div id="loading"><svg class="brand" viewBox="0 0 235 50" aria-label="REDLINE" role="img">
+        <g fill="currentColor" fill-rule="evenodd" transform="translate(16 1) skewX(-18)">
+          <path d="M0 0h21Q35 0 35 11v7q0 8-8 10l6 20H19l-4-18h-2v18H0zm13 10v11h5q4 0 4-4v-4q0-3-4-3zM39 0h29v10H52v8h14v10H52v10h16v10H39zM72 0h19q15 0 15 13v22q0 13-15 13H72zm13 10v28h3q5 0 5-5V15q0-5-5-5zM110 0h13v37h15v11h-28zM141 0h13v48h-13zM158 0h13l9 24V0h11v48h-12l-10-24v24h-11zM195 0h24v10h-12v8h11v10h-11v10h12v10h-24z"/>
+        </g>
+      </svg><span></span></div>
 </main>
+<input id="restorePhoto" type="file" accept="image/png" aria-label="选择 REDLINE 取景照片" hidden>
+<div role="status" id="notice" hidden></div>
+<dialog id="print" aria-label="保存取景">
+  <div class="notebar"><span>REDLINE &nbsp; / &nbsp; STILL</span><button id="dismiss" class="quiet" aria-label="关闭取景"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M4 16 16 4"/></svg></button></div>
+  <div class="contact"><span id="waitPrint" role="status">正在冲印</span><img id="printImage" alt="当前机位的无界面照片" hidden></div>
+  <div class="sheet"><span id="metrics"></span><button id="tryView" disabled>动态预览</button><a id="saveView" hidden>保存 PNG</a></div>
+  <p>将原图拖进 Wallpaper.html，或在桌面壁纸的托盘菜单中选择「载入取景照片」，即可让这个角度随鼠标转动。</p>
+</dialog>
 <dialog id="notes" aria-label="设计手记">
   <div class="notebar"><span>REDLINE &nbsp; / &nbsp; ART DIRECTION</span><button id="close" class="quiet" aria-label="关闭手记"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M4 16 16 4"/></svg></button></div>
   <figure><img id="art" alt="车手与敞篷车的造型定稿"><figcaption></figcaption></figure>
   <nav><button>车手</button><button>整车</button><button>近景</button><button>车尾</button></nav>
-  <p>画面外的时间照常流动，镜头里的车只走一秒。拖动时间线可以回看这一秒。选「车手」看镜框和发梢，选「内饰」看仪表。拖动环视，滚轮或双指缩放，按住 Shift 拖动可平移。</p>
-  <p>这里收录的是造型参考。主画面中的车、车手和悬停物件都由浏览器实时绘制。物件的运动经过编排，能在任何时刻停下，继续换角度看。</p>
+  <p>一手扶住木质方向盘，一手垂在车门外。按空格看他冲出玻璃，拖动时间线能把碎片停在半空。选「破镜」直接进入定格镜头。</p>
+  <p>拖动环视，滚轮或双指缩放。右键拖动、按住 Shift 拖动或点「平移」可移动机位。双击把选中的细节拉到画面中央，再次双击或按 R 复位，按 H 隐藏或显示控件。</p>
+  <p>这四张画稿定下了造型。车手在 Blender 中重塑，衣片与发束分别模拟了微风和撞击时的气流。画面由浏览器实时绘制。按 1–5 切换机位，在「整车」「特写」或「内饰」的左上角可换角度。按 Esc 回到车手。</p>
+  <p>按 S 保存一张无界面的 PNG，按 O 载入原图。照片里附有相机角度和破镜进度，可以在动态壁纸中复用。动态预览时点击画面或按 Esc 返回。</p>
 </dialog>
 <script src="vendor/three.min.js"></script>
+<script src="textures/maps.js"></script>
+<script src="src/contact.js"></script>
+<script src="src/atelier.js"></script>
 <script src="src/studio.js"></script>
-<script src="src/portrait.js"></script>
-<script src="src/driver.js"></script>
+<script src="models/driver-web.js"></script>
+<script src="models/breeze.js"></script>
+<script src="src/pilot.js"></script>
+<script src="src/dials.js"></script>
+<script src="src/upholstery.js"></script>
 <script src="src/cockpit.js"></script>
+<script src="src/coachwork.js"></script>
 <script src="src/roadster.js"></script>
 <script src="src/set.js"></script>
+<script src="src/fracture.js"></script>
+<script src="src/framing.js"></script>
+<script src="src/sequence.js"></script>
 <script src="src/objects.js"></script>
+<script src="src/develop.js"></script>
+<script src="src/postcard.js"></script>
+<script src="src/prints.js"></script>
+<script src="wallpaper/thumbnails.js"></script>
+<script src="src/wall.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>
