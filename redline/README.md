@@ -1,6 +1,15 @@
 # REDLINE · 破镜
 
-[打开互动网页](index.html)　·　[短片与高清原图](media/README.md)　·　[Blender 彩色试渲](blender/review/index.html#live)　·　[制作交接](HANDOFF.md)　·　[Windows 壁纸说明](wallpaper/guide.txt)
+## 下载成品
+
+| 直接下载 | 下载后怎么用 |
+| --- | --- |
+| **[Windows 动态壁纸](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v1.0.0/REDLINE-Wallpaper.zip)** · ZIP · 27.6 MB | 完整解压，打开 `Preview.exe`，按 V 选机位。右键预览画面，选择「放到桌面图标下方」 |
+| **[离线互动网页](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v1.0.0/REDLINE.html)** · HTML · 47.4 MB | 双击 `REDLINE.html`。拖动环视，滚轮缩放，按空格播放破镜 |
+
+两个成品都可单独下载，无需克隆仓库。壁纸适用于 Windows x64，需要 WebView2 Runtime，程序未签名。网页和壁纸均需支持 WebGL 2。
+
+[版本说明](https://github.com/HeGuanhao/web-ideas/releases/tag/redline-v1.0.0)　·　[壁纸操作指南](wallpaper/guide.txt)　·　[短片与高清原图](media/README.md)　·　[Blender 彩色试渲](blender/review/index.html#live)　·　[制作交接](HANDOFF.md)
 
 ![白发车手单手扶着木质方向盘，左手搭在车门上，身后是红色皮座椅](blender/review/live/poster-12.webp)
 
