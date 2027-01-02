@@ -352,7 +352,7 @@ globalThis.RedlineDriver=function(S,root){
     }
   }
   let easedFromFilm=-10,wasFree=true;
-  function update(progress,t,dx,dy,amount,wallpaper,free,dt=.016,mx=0,my=0){
+  function update(progress,t,dx,dy,amount,wallpaper,free,dt=.016,mx=0,my=0,observer=null){
     let f=progress*89,blink,breath=0,blend=0;
     if(free){
       if(!wasFree)easedFromFilm=t;
@@ -379,6 +379,16 @@ globalThis.RedlineDriver=function(S,root){
     const iris=A.rig.gaze.value;
     iris.x+=k*(amount*blend*(xScale*(1.08*mx-.18*dx)+.0033*Math.sin(1.11*t))-iris.x);
     iris.y+=k*(amount*blend*(yScale*(1.08*my-.18*dy)+.0026*Math.sin(.96*t))-iris.y);
+    if(observer&&free&&amount&&!wallpaper){
+      // V1 was sculpted 36.8 degrees away from the road. Leave some of
+      // this turn in place so the shorter neck stays above its fixed collar.
+      const weight=amount*blend;
+      A.rig.look.value.x+=weight*Math.max(-.338,Math.min(.187,.59*(observer.yaw-.642)));
+      A.rig.look.value.y+=weight*.79*observer.pitch;
+      iris.x+=k*weight*.46*observer.eyes;
+      iris.y+=k*weight*.51*observer.lift;
+      blink=Math.max(blink,weight*observer.blink);
+    }
     if(!free&&f<89&&amount>0){
       // The eyes lead the glance by a few frames. The tilt peaks after the
       // bumper meets the pane and has settled before the camera closes in.

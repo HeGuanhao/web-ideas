@@ -52,7 +52,7 @@ globalThis.RedlineSet = function(S,scene,renderer) {
     }
   }
   const reflected=new T.PerspectiveCamera(),target=vec(),flip=vec(0,-1,0);
-  const uniforms={silhouette:{value:stamp.texture},reflection:{value:floorRT.texture},inv:{value:new T.Matrix4()},pixel:{value:new T.Vector2()},
+  const uniforms={roadFilm:{value:new T.Vector3()},silhouette:{value:stamp.texture},reflection:{value:floorRT.texture},inv:{value:new T.Matrix4()},pixel:{value:new T.Vector2()},
     local:{value:new T.Matrix4()},power:{value:0},portrait:{value:0},drift:{value:0},departure:{value:0},road:{value:1},crash:S.atelier.rig.flare};
   // Project a soft contact shadow and the mirrored car onto the red seamless.
   const floor=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -63,6 +63,7 @@ globalThis.RedlineSet = function(S,scene,renderer) {
       varying vec2 uv0;
       uniform sampler2D reflection,silhouette;
       uniform mat4 inv, local;
+      uniform vec3 roadFilm;
       uniform vec2 pixel;
       uniform float power,portrait,drift,crash,departure,road;
       float noise(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
@@ -89,7 +90,7 @@ globalThis.RedlineSet = function(S,scene,renderer) {
         vec3 world=cameraPosition+d*ray;
         vec2 p=(local*vec4(world,1.)).xz;
         vec2 r=abs(p);
-        float mask=1.-smoothstep(10.,18.,d);
+        float mask=1.-smoothstep(10.+roadFilm.y,18.+roadFilm.y*1.14,d);
         mask*=1.-.81*portrait*smoothstep(1.28,5.54,d);
         vec3 stage=mix(vec3(.454,.002,.029),vec3(.96,.046,.075),.24+.76*gauss((p-vec2(.6,-2.))*vec2(.29,.22)));
         stage+=vec3(.22,.056,.038)*gauss((p-vec2(-1.,-3.))*vec2(.75,.32));
@@ -110,10 +111,28 @@ globalThis.RedlineSet = function(S,scene,renderer) {
         stage+=runway*(vec3(.965,.802,.706)*stripe*brush+vec3(.327,.124,.093)*glow);
         stage+=vec3(.96,.047,.023)*departure*gauss((vec2(r.x-.61,p.y-2.31))*vec2(5.63,1.24))*.38;
         stage*=1.+departure*vanish*.783*(brush-1.);
+        // Reflected strips are planted in the room, not attached to the car.
+        // Their parallax gives the tyre motion a stationary point of reference.
+        if(roadFilm.x>.0){
+          float longitudinal=world.z+(world.x*.29);
+          float track=abs(world.x)-1.83;
+          float ribbon=exp(-27.*abs(track))*.28+exp(-5.9*abs(track))*.097;
+          float shutter=smoothstep(.24,.4,cos(longitudinal*2.86+.28));
+          stage+=vec3(1.,.673,.601)*ribbon*roadFilm.x*(.4+.6*shutter);
+          float f=sin(1.4*world.z+2.28*world.x);
+          stage*=1.+.122*f*roadFilm.x;
+          stage+=vec3(.104,.009,.004)*roadFilm.x*gauss((p-vec2(0.,1.))*vec2(.8,.36));
+          stage*=1.-.636*roadFilm.z;
+        }
         float s1=gauss(max(vec2(0.),r-vec2(.58,1.68))*vec2(1.98,1.51));
         float s2=gauss(max(vec2(0.),abs(p-vec2(.37,.7))-vec2(.52,1.74))*vec2(1.15,.96));
         float s3=gauss(max(vec2(0.),abs(p-vec2(.15,.37))-vec2(.76,1.635))*vec2(3.3,2.22));
-        float tire=gauss((vec2(r.x-.79,abs(p.y-.017)-1.355))*vec2(4.5,2.9));
+        vec2 tyreOffset=vec2(r.x-.795,abs(p.y-.017)-1.355);
+        float tire=gauss(tyreOffset*vec2(4.5,2.9));
+        // Do not fade the rear wheel's contact shadow into the horizon when
+        // looking past a front tyre with the close inspection camera.
+        mask=max(mask,1.-smoothstep(.14,.57,length(tyreOffset)));
+        float footprint=gauss(max(abs(tyreOffset)-vec2(.075,.058),vec2(0.))*vec2(15.,11.3));
         float shade=clamp(max(tire*1.1,max(.87*s1+.28*s3,.67*s2)),0.,1.);
         vec2 coords=p*vec2(.19,.153)+.5;
         float edge=textureLod(silhouette,coords,2.48).r;
@@ -121,6 +140,7 @@ globalThis.RedlineSet = function(S,scene,renderer) {
         float fill=textureLod(silhouette,coords,5.09).r;
         float direct=.573*edge+.286*penumbra+.141*fill;
         shade=1.-(1.-.97*shade)*(1.-.768*direct);
+        shade=max(shade,footprint);
         stage=mix(stage,vec3(.036,.001,.008),shade);
         vec2 uv=vec2(q.x,1.-q.y);
         float grit=noise(floor(gl_FragCoord.xy))-.5;
@@ -131,7 +151,7 @@ globalThis.RedlineSet = function(S,scene,renderer) {
           (texture2D(reflection,uv+stepv)+texture2D(reflection,uv-stepv))*.20+
           (texture2D(reflection,uv+vec2(-stepv.x,stepv.y)*2.)+texture2D(reflection,uv+vec2(stepv.x,-stepv.y)*2.))*.15;
         float gleam=gauss(max(vec2(0.),r-vec2(.63,1.76))*vec2(.75,.7));
-        stage=mix(stage,reflected.rgb*vec3(1.,.52,.48),reflected.a*(.294*gleam+.049));
+        stage=mix(stage,reflected.rgb*vec3(1.,.52,.48),reflected.a*(.294*gleam+.049)*(1.-.86*footprint));
         stage+=vec3(1.,.28,.14)*power*.36*gauss((vec2(r.x-.61,p.y+2.61))*vec2(3.3,1.61));
         vec3 col=mix(sky,stage,mask);
         col*=.74+.26*smoothstep(0.,.24,q.y);
@@ -145,9 +165,10 @@ globalThis.RedlineSet = function(S,scene,renderer) {
     floorRT.setSize(Math.ceil(w*scale),Math.ceil(h*scale));uniforms.pixel.value.set(1/floorRT.width,1/floorRT.height);
   }
   const temp=vec();
-  function update(cam,center,distance,width,height,angle,pitch,mouse,elapsed,car,objects,refresh,theta) {
+  function update(cam,center,distance,width,height,angle,pitch,mouse,elapsed,car,objects,refresh,theta,take=null) {
     cam.updateMatrixWorld();
     const mobile=cam.aspect<.95;
+    uniforms.roadFilm.value.set(take?.speed??0,take?.run??0,take?.end??0);
     const high=T.MathUtils.smoothstep(pitch,.11,.96);
     const rear=T.MathUtils.smoothstep(-Math.cos(theta),.26,.65);
     const short=1-T.MathUtils.smoothstep(innerHeight,356,609);
@@ -161,6 +182,18 @@ globalThis.RedlineSet = function(S,scene,renderer) {
     title.position.copy(temp);title.quaternion.copy(cam.quaternion);
     title.rotateY(-.046*Math.sin(angle)-mouse*.018);
     title.scale.set(k*w/extent,k*h/100,k*h/100);
+    if(take&&take.cover<1){
+      const leave=take.cover;
+      const band=Math.min(.305,.194*cam.aspect+.109);
+      const fontW=width*.858*(1.+.14*leave);
+      const fontH=height*band;
+      const top=.146+.056*take.narrow;
+      temp.set(-2.*take.shift*distance/Math.max(.1,cam.projectionMatrix.elements[0]),
+        height*(.5-top-.5*band+leave*.502),-distance).multiplyScalar(k).applyMatrix4(cam.matrixWorld);
+      title.position.copy(temp);title.quaternion.copy(cam.quaternion);
+      title.scale.set(k*fontW/extent,k*fontH/100,k*fontH/100);
+    }
+    title.visible=!take||take.cover<1;
     uniforms.inv.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse);
     car.updateMatrixWorld();uniforms.local.value.copy(car.matrixWorld).invert();
     uniforms.power.value=S.lamp.value;
@@ -180,7 +213,8 @@ globalThis.RedlineSet = function(S,scene,renderer) {
     renderer.setRenderTarget(floorRT);renderer.setClearColor(0x160608,0);renderer.clear();
     renderer.render(scene,reflected);
     renderer.setRenderTarget(null);
-    title.visible=floor.visible=objects.visible=true;
+    floor.visible=objects.visible=true;
+    title.visible=!take||take.cover<1;
   }
   return {resize,update,title,floor,invalidate(){exposed=false}};
 };

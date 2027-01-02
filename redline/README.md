@@ -1,19 +1,42 @@
 # REDLINE · 破镜
 
-## 下载成品
+## 下载 2.0
 
-| 直接下载 | 下载后怎么用 |
+| 成品 | 用法 |
 | --- | --- |
-| **[Windows 动态壁纸](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v1.0.0/REDLINE-Wallpaper.zip)** · ZIP · 27.6 MB | 完整解压，打开 `Preview.exe`，按 V 选机位。右键预览画面，选择「放到桌面图标下方」 |
-| **[离线互动网页](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v1.0.0/REDLINE.html)** · HTML · 47.4 MB | 双击 `REDLINE.html`。拖动环视，滚轮缩放，按空格播放破镜 |
+| **[互动网页 · 高清 HTML · 27.8 MB](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v2.0.0/REDLINE.html)** | 双击打开。近景调用高模面部、眼睛、手套、鞋履和发丝 |
+| **[互动网页 · 轻量 HTML · 9.35 MB](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v2.0.0/REDLINE-lite.html)** | 同一套交互，保留方向盘、仪表、挡杆与踏板精度 |
+| **[Windows 动态壁纸 · ZIP · 20.9 MB](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v2.0.0/REDLINE-Wallpaper.zip)** | 完整解压，打开 `Preview.exe`。右键选择「放到桌面图标下方」 |
 
-两个成品都可单独下载，无需克隆仓库。壁纸适用于 Windows x64，需要 WebView2 Runtime，程序未签名。网页和壁纸均需支持 WebGL 2。
+网页为单文件，推荐开启硬件加速的 Chrome 或 Edge。壁纸适用 Windows x64，需 WebView2 Runtime，程序未签名。两者使用 WebGL 2，均可离线运行。
 
-[版本说明](https://github.com/HeGuanhao/web-ideas/releases/tag/redline-v1.0.0)　·　[壁纸操作指南](wallpaper/guide.txt)　·　[短片与高清原图](media/README.md)　·　[Blender 彩色试渲](blender/review/index.html#live)　·　[制作交接](HANDOFF.md)
+[![从海报、碎屏和回眸，到手套、仪表、换挡、油门和驶离](art/scroll/Preview.jpg)](art/scroll/Preview.jpg)
 
-![白发车手单手扶着木质方向盘，左手搭在车门上，身后是红色皮座椅](blender/review/live/poster-12.webp)
+## 让动作停在想看的位置
 
-一辆黑色复古敞篷车穿过玻璃。按空格看镜头从车头推到车手身边，随时停下、靠近、转到背面，也可以留下自己的取景。打开时先看车手，破镜由观众触发。
+下滚或上滑推进。上滚或下滑倒回，碎片会按原路拼合。Page Down / Page Up 在相邻的定格构图间切换，方向键逐格移动。画面没有底部播放器。
+
+- 靠近车头时点击屏幕，指定裂纹从哪里开始。继续滚动让碎片飞散。
+- 人物近景停下后仍会呼吸、眨眼和跟随视线。点人物可触发眨眼。手部特写中点击画面可单独重放敲指。
+- 在仪表、挡杆和油门特写按住做动作，松开回到原姿势。已经拉到位时可反向试。可直接查看[手脚接触和行程](art/scroll/Shift.jpg)。
+- 按 V 或点右上角立方体切换自由取景，拖动环视，滚轮缩放。Esc 返回，Home 复位，F 全屏。
+- [壁纸](art/scroll/Desktop.jpg)默认显示车手。鼠标控制轻微视差，数字键切换十个机位。在 9、0 机位，鼠标往左下移动拉挡或踩油门，往右上移动复位。桌面模式从托盘菜单切换。
+
+[发布文件与校验值](https://github.com/HeGuanhao/web-ideas/releases/tag/redline-v2.0.0) · [壁纸说明](wallpaper/guide-b2.txt) · [打包及交互测试](blender/realtime/scroll/README.md) · [六份源工程](masters/README.md) · [制作交接](HANDOFF.md)
+
+## 模型和设计稿
+
+[头部三视图](masters/previews/head-three.png) · [全身 B 三视图](masters/previews/body-three.png) · [单车](masters/previews/car-six.png) · [人车高模](masters/previews/orbit-six.png) · [人车近景](masters/previews/driver-six.png) · [低模对照](models/b2/Low.jpg)
+
+`models/b2` 内的 [Tour](models/b2/Tour.html) 与 [Detail](models/b2/Detail.html) 供单独检查动作和线框。保留[角色参考](art/driver-v2/README.md)、[汽车制作](tools/CAR.md)、[材质来源](textures/README.md)和[低模制作](blender/realtime/README.md)。2.0 对应工程里的第六版交互设计。
+
+---
+
+## 1.0 历史版本和旧入口
+
+以下为旧版 `index.html`、取景 PNG 和 1.0 壁纸的操作。高模和滚动新版请使用上面的 2.0 下载。
+
+[旧版 Windows 壁纸](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v1.0.0/REDLINE-Wallpaper.zip) · [旧版离线网页](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v1.0.0/REDLINE.html) · [说明](wallpaper/guide.txt) · [旧版短片与照片](media/README.md)
 
 ## 本地打开
 

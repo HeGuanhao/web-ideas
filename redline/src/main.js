@@ -58,7 +58,7 @@
   // windscreen, so a virtual camera never flies through the walnut dashboard.
   const inserts=RedlineShots;
   function pickInsert(i,force=false){
-    const cut=force||(lens===2&&(detail!==0||i!==0));
+    const cut=force||(lens===2&&(detail!==0||i!==0))||(lens===4&&(detail===6||i===6));
     detail=i;
     const row=inserts[lens];
     const bar=id('inserts');
@@ -98,6 +98,17 @@
     if(host)host.postMessage('frame'+((i+1)%10));
     else selectDesktop(i);
   }
+  const story=wallpaper||!globalThis.RedlineStory?null:RedlineStory({
+    editorial,stage,notes,reduced,wake,blocked:()=>!ready||stopped||prints.isOpen()||!!custom,
+    inspect(i,j){
+      release();playing=false;progress=1;started=0;
+      choose(i,false,j,true);wake();
+    },
+    enter(){
+      release();playing=false;progress=1;started=0;
+      choose(1,true,0,true);wake();
+    }
+  });
   lenses.forEach(b=>b.onclick=()=>choose(Number(b.dataset.lens)));
   // Keep Space as the film shortcut after mouse clicks. A keyboard-focused
   // button still handles Space natively for people navigating with Tab.
@@ -105,8 +116,14 @@
     const button=e.target.closest('button');
     if(e.detail>0&&button===document.activeElement)button.blur();
   });
-  const files=['00-driver.png','01-redline.png','02-close-up.png','03-departure.png'];
+  const seated=!!globalThis.RedlineRhythm;
+  const files=[seated?'driver-v2/REDLINE-V2-AtWheel.png':'00-driver.png','01-redline.png',
+    seated?'driver-v2/REDLINE-V2-Window.png':'02-close-up.png','03-departure.png'];
   const captions=['01　白发、方框眼镜和两条白色袖纹固定了车手的轮廓。','02　整车定稿　·　黑色长车头、细红腰线、钢丝辐条轮。','03　近景定稿　·　眼镜保留透明镜片，让人能看见他的视线。','04　车尾定稿　·　两组圆灯和低矮的镀铬保险杠。'];
+  if(seated){
+    captions[0]='01　车内坐姿　·　一只手握住胡桃木方向盘，另一只手轻搭在车门上。';
+    captions[2]='03　车手近景　·　银灰发丝下，黑框眼镜露出一双琥珀色的眼睛。';
+  }
   const choices=[...notes.querySelectorAll('nav button')];
   const gallery=i=>{
     id('art').src='art/'+files[i];id('art').alt=notes.querySelector('figcaption').textContent=captions[i];
@@ -255,6 +272,8 @@
       }
     }
     if(wallpaper||notes.open||!ready||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(story?.key(e)){e.preventDefault();wake();return}
+    if(story?.active)return;
     if(e.target===slider&&['Home','End','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return;
     if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();if(!e.repeat)play();return}
     switch(e.key){
@@ -286,9 +305,14 @@
     const atelier=RedlineAtelier(T,renderer),S=RedlineStudio(T,atelier);
     const scene=new T.Scene(),set=RedlineSet(S,scene,renderer);
     await unpack;
-    const car=RedlineCar(S);
+    const car=RedlineCar(S),attention=RedlineAttention();
+    const studies=car.driver.cameras;
+    if(studies)Object.assign(inserts,studies.inserts);
+    const eye=car.driver.eye??{x:-.37,y:1.145,z:.351};
     scene.add(car.root);
     const objects=wallpaper?RedlineTableau(S):RedlineObjects(S);
+    story?.readyScene(objects);
+    const impactPoint=new T.Vector2(.5,.391);
     const shadows=atelier.mount(car.root,car.driver),develop=RedlineDevelop(S,renderer,objects,wallpaper);
     await atelier.ready;
     const center=S.vec(),offset=S.vec(),goal=S.vec();
@@ -296,6 +320,7 @@
     const current=S.vec(),localX=S.vec(),localY=S.vec(),desired=S.vec();
     let baseAngle=1.238,basePitch=.113,baseHeight=0,baseDist=8.24,step=.15,bank=0,switching=0,turn=0,shift=0;
     function select(i,cut,azimuth){
+      car.driver.cue?.(i,detail);
       goal.set(0,0,0);pickTime=-1000;
       if(cut||reduced.matches)offset.copy(goal);
       switching=cut?0:1;
@@ -362,6 +387,7 @@
       const ratio=min(max(devicePixelRatio||1,density),upper,Math.sqrt(budget/(w*h)),limit/max(w,h));
       const rw=Math.round(w*ratio),rh=Math.round(h*ratio);
       renderer.setSize(rw,rh,false);cam.aspect=w/h;set.resize(rw,rh);objects.resize(rw,rh);develop.resize(rw,rh,wallProfile);
+      car.driver.resize?.(rw,rh);
       dirty=true;repaint=true;wake();
     }
     let lastView;
@@ -379,6 +405,8 @@
     }
     function draw(p,tm,dt){
       const a=cam.aspect,narrow=clamp((1.22-a)/.68);
+      const take=story?.active&&!custom?story.frame(a,objects.travel):null;
+      if(take)p=take.p;
       const movie=lens===3,portrait=lens===1,inside=lens===2,macro=lens===4;
       const desktop=wallpaper||!!custom;
       const whole=lens===0,held=custom?custom.time<1:wallpaper&&movie;
@@ -392,17 +420,21 @@
       const tight=wallpaper&&detail&&(inside||macro);
       const depthOfView=custom?.height??(tight?inserts[lens][detail][7]:1);
       const parallax=clamp(.18+depthOfView*.96,.24,1);
-      const spin=custom?-.053*wallLook*dx*parallax:angle+(wallpaper?-.053*wallLook*parallax:.041)*dx;
+      const spin=take?0:custom?-.053*wallLook*dx*parallax:angle+(wallpaper?-.053*wallLook*parallax:.041)*dx;
       // The windshield pillar must fall to the left of the hand on the rim.
-      const heroAngle=mix(wallpaper?1.391:1.354,1.175,narrow);
-      const heroPitch=mix(.054,.069,narrow);
-      const heroHeight=wallpaper?max(.796,.489/a):max(.854,.507/a);
-      const heroBank=mix(-.051,-.021,narrow);
-      const portraitY=mix(wallpaper?.941:.922,.941,narrow);
-      const portraitZ=mix(.226,.324,narrow);
+      const hero=studies?.pick(false,narrow,a,wallpaper);
+      const heroAngle=hero?.theta??mix(wallpaper?1.391:1.354,1.175,narrow);
+      const heroPitch=hero?.pitch??mix(.054,.069,narrow);
+      const heroHeight=hero?.height??(wallpaper?max(.796,.489/a):max(.854,.507/a));
+      const heroBank=hero?.roll??mix(-.051,-.021,narrow);
+      const portraitY=hero?.y??mix(wallpaper?.941:.922,.941,narrow);
+      const portraitZ=hero?.z??mix(.226,.324,narrow);
       let theta0,pitch0,h0,dist0,roll0;
       const insert=detail&&inserts[lens]?.[detail];
-      if(whole){
+      if(take){
+        theta0=take.theta;pitch0=take.pitch;h0=take.height;dist0=take.distance;roll0=take.roll;
+        desired.set(take.x,take.y,take.z);
+      }else if(whole){
         theta0=insert?insert[4]:1.037;
         pitch0=insert?insert[5]:.061;
         dist0=insert?insert[6]:8.65;roll0=0;
@@ -440,10 +472,10 @@
         h0=mix(h,heroHeight,dolly)*(1+.044*settle);
         dist0=mix(6.728-1.073*slide,2.73,dolly);
         roll0=mix(-.029-.045*slide,heroBank,dolly)+.006*handheld*sin(p*194.);
-        desired.set(-.322*dolly-.047*narrow*dolly,mix(.814,portraitY,dolly)+.003*handheld*sin(p*176.),
+        desired.set((hero?.x??(-.322-.047*narrow))*dolly,mix(.814,portraitY,dolly)+.003*handheld*sin(p*176.),
           mix(-.615-.115*slide,portraitZ,dolly)+.193*settle);
       }
-      let frameShift=0;
+      let frameShift=take?.shift??0;
       if(wallpaper&&wallLayout){
         // An off-axis gate keeps the pillar on the same side of the hand
         // and preserves parallax. Scale the margin down on tall monitors.
@@ -452,20 +484,26 @@
         h0*=1+margin*room;
         frameShift=room*(whole||held?.084:macro?.116:.143)*(wallLayout>0?.79:-1);
       }
+      if(!take&&studies&&!insert&&(portrait||macro)){
+        const shot=studies.pick(macro,narrow,a,wallpaper);
+        theta0=shot.theta;pitch0=shot.pitch;h0=shot.height*(wallLayout&&wallpaper?1.135:1);
+        dist0=shot.distance;roll0=shot.roll;
+        desired.set(shot.x,shot.y,shot.z);
+      }
       theta0+=turn;
-      step=suspended||reduced.matches||!baseHeight||switching<.0005?1:1-exp(-dt*(movie?9.93:7.32));
+      step=take||suspended||reduced.matches||!baseHeight||switching<.0005?1:1-exp(-dt*(movie?9.93:7.32));
       switching*=1-step;
       baseAngle=mix(baseAngle,theta0,step);basePitch=mix(basePitch,pitch0,step);
       baseHeight=mix(baseHeight,h0,step);baseDist=mix(baseDist,dist0,step);
       bank=mix(bank,roll0,step);shift=mix(shift,frameShift,step);
       current.lerp(desired,step);offset.lerp(goal,reduced.matches?1:1-exp(-dt*12));
       center.copy(current).add(offset);center.y=clamp(center.y,.051,1.625);
-      car.root.position.z=objects.travel*(1-p);center.z+=car.root.position.z;
+      car.root.position.z=take?take.road:objects.travel*(1-p);center.z+=car.root.position.z;
       const theta=(custom?custom.az:baseAngle)+spin;
       const distance=custom?custom.distance:baseDist/Math.pow(zoom,dollyPower());
       if(custom)center.set(custom.x,custom.y,custom.z+car.root.position.z);
       const pitchAngle=custom?custom.el:basePitch+pitch;
-      const elev=clamp(pitchAngle-(desktop?-.024*wallLook*parallax:.024)*dy,max(-.69,Math.asin(clamp((.084-center.y)/distance,-.999,0))),1.422);
+      const elev=clamp(pitchAngle-(take?0:desktop?-.024*wallLook*parallax:.024)*dy,max(-.69,Math.asin(clamp((.084-center.y)/distance,-.999,0))),1.422);
       const height=custom?RedlinePostcard.conform(custom,a)*(wallLayout?1+.13*(1-.7*narrow):1):baseHeight/zoom;
       const width=height*a;
       // A focus gate lets one inspect the pedals from inside the knee space
@@ -476,48 +514,66 @@
         cam.projectionMatrix.elements[8]-=2*shift;
         cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
       }
+      if(take)impactPoint.set(.5,.5-.129/Math.max(.89,Math.max(.987,1.835*(1.-.192*take.narrow)/a)));
+      cam.userData.contact=take?impactPoint:null;
       cam.position.set(-sin(theta)*cos(elev),sin(elev),-cos(theta)*cos(elev)).multiplyScalar(distance).add(center);
       cam.lookAt(center);cam.rotateZ(custom?custom.roll:bank);
+      if(studies)cam.userData.portrait=take?take.inside>.56?
+        studies.focus(cam,center,distance,height,true,take.sight>.63||take.hand>.63,take.hand>.42?2:0,car.root.position):null:
+        studies.focus(cam,center,distance,height,portrait,macro,detail,car.root.position);
       if(!desktop)lastView={az:((theta%(2*PI))+2*PI)%(2*PI),el:elev,roll:bank,distance,height,aspect:a,
         near:cam.near,x:center.x,y:center.y,z:center.z-car.root.position.z,time:p};
-      S.sweep.value=-4.8+10*ease(p/.91);
-      S.lamp.value=.54+.36*ease((p-.13)/.17);
-      car.wheels.forEach(w=>w.rotation.x=objects.travel*(1-p)/.356);
+      S.sweep.value=take?take.road-5.3+10.6*ease((take.t-.016)/.493):-4.8+10*ease(p/.91);
+      S.lamp.value=take ? .72+.28*ease(take.t/.114):.54+.36*ease((p-.13)/.17);
+      car.wheels.forEach(w=>w.rotation.x=car.root.position.z/.356);
       car.cockpit.update(p,tm);
       atelier.rig.carOffset.value.copy(car.root.position);
-      const ambient=(held||p===1)&&!playing&&!reduced.matches;
-      car.driver.update(p,tm,dx,dy,reduced.matches?0:wallLook,desktop,ambient,dt,mouseX,mouseY);
+      const ambient=!take&&(held||p===1)&&!playing&&!reduced.matches;
+      // Resolve the real camera position after pan, focus and zoom. Preserve
+      // the authored glass shot, saved stills and the wallpaper's cursor response.
+      const observer=attention.sample(cam.position.x-eye.x,cam.position.y-eye.y,
+        cam.position.z-car.root.position.z-eye.z,dt,ambient&&!desktop&&p===1);
+      car.driver.update(p,tm,dx,dy,reduced.matches?0:wallLook,desktop,ambient,dt,mouseX,mouseY,
+                        ambient&&!desktop&&p===1?observer:null,take,cam.position);
       objects.update(p,tm,cam,center,distance,width,height,spin,elev,narrow,held&&!reduced.matches);
       shadows.draw();
       set.update(cam,center,distance,width,height,spin,elev,desktop?dx*wallLook:dx,tm,car.root,objects.root,
-                 distance>3.1||elev>.23||height>1.11,theta);
-      set.title.visible=whole&&!desktop&&height>1.52&&distance>4.53;
-      set.title.scale.multiplyScalar(.001+.999*ease((distance-4.49)/2.81));
+                 distance>3.1||elev>.23||height>1.11,theta,take);
+      if(!take){
+        set.title.visible=whole&&!desktop&&height>1.52&&distance>4.53;
+        set.title.scale.multiplyScalar(.001+.999*ease((distance-4.49)/2.81));
+      }
       editorial.classList.toggle('focused',!set.title.visible);
       car.trim.reflect(renderer,scene,cam,set);
       develop.frame(scene,cam,height);
     }
-    return {draw,resize,select,pan,focus,capture,align:()=>{switching=1},invalidate:()=>{shadows.invalidate();set.invalidate()},moving:()=>switching>.0001||offset.distanceToSquared(goal)>1e-10};
+    return {draw,resize,select,pan,focus,capture,align:()=>{switching=1},invalidate:()=>{shadows.invalidate();set.invalidate()},performing:()=>car.driver.performing?.()||false,moving:()=>switching>.0001||offset.distanceToSquared(goal)>1e-10};
   }
   function showStill(){
     const im=id('backup');
-    if(!im.getAttribute('src'))im.src='blender/review/live/poster-12.webp';
+    if(!im.getAttribute('src'))im.src=seated?'art/driver-v2/window.webp':'blender/review/live/poster-12.webp';
     id('fail').hidden=false;
   }
   function fail(error){
     stopped=true;console.error(error);if(host)host.postMessage('failed');id('editorial').classList.add('ready');
+    if(story?.active)story.exit(1);
     showStill();document.querySelector('.rail').style.display='none';stage.hidden=true;
   }
   function wake(){dirty=true;if(ready&&!frameId&&!stopped&&(!suspended||repaint))frameId=requestAnimationFrame(loop)}
   function loop(t){
     frameId=0;
     if(stopped||prints.isOpen()||notes.open||wallPicker?.isOpen()||(document.hidden&&!host)||(suspended&&!repaint))return;
-    const passive=!dirty&&!playing&&!dragging&&!live.moving()&&Math.abs(dx-mouseX)+Math.abs(dy-mouseY)<.002
+    const passive=!dirty&&!story?.moving&&!playing&&!dragging&&!live.moving()&&Math.abs(dx-mouseX)+Math.abs(dy-mouseY)<.002
       &&abs(angle-yaw)<.0001&&abs(pitch-rise)<.0001&&abs(zoom-desiredZoom)<.0001;
-    const spacing=wallpaper?(wallProfile===0?48:31):passive?32:0;
+    // The camera may be still while the performer moves. Only throttle
+    // between gestures, never mid-blink or halfway through an arpeggio.
+    const portrait=!story?.active&&lens===4&&!!globalThis.RedlineRhythm;
+    const acting=!reduced.matches&&(portrait||live.performing());
+    const spacing=wallpaper?(wallProfile===0?48:31):passive&&!acting?32:0;
     if(lastTime&&t-lastTime<spacing){frameId=requestAnimationFrame(loop);return}
     const dt=suspended?0:min(.098,max(.001,(t-(lastTime||t-16))/1000));lastTime=t;
     if(!reduced.matches)clock+=dt;
+    story?.tick(dt);
     if(playing){
       if(!started)started=t;
       if(progress>0||t-started>shortIntro*1000){
@@ -539,7 +595,7 @@
     if(host&&verifyFrame){host.postMessage(custom?'photoDrawn':'drawn');verifyFrame=false}
     repaint=false;
     if(suspended){dirty=false;return}
-    if((progress===1||custom)&&!reduced.matches||playing||dirty||abs(angle-yaw)>.0001||abs(pitch-rise)>.0001||abs(zoom-desiredZoom)>.0001||abs(velocity)>.0001||live.moving()||abs(mouseX-dx)>.001||abs(mouseY-dy)>.001)frameId=requestAnimationFrame(loop);
+    if((progress===1||custom)&&!reduced.matches||story?.moving||playing||dirty||abs(angle-yaw)>.0001||abs(pitch-rise)>.0001||abs(zoom-desiredZoom)>.0001||abs(velocity)>.0001||live.moving()||abs(mouseX-dx)>.001||abs(mouseY-dy)>.001)frameId=requestAnimationFrame(loop);
     dirty=false;
   }
   stage.addEventListener('webglcontextlost',e=>{e.preventDefault();stopped=true;showStill()});

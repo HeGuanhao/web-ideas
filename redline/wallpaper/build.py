@@ -13,6 +13,8 @@ CORE='Microsoft.Web.WebView2.Core.dll'
 FORMS='Microsoft.Web.WebView2.WinForms.dll'
 CSC=Path(os.environ['SystemRoot'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 
+B2='--b2' in sys.argv
+
 def build(dst):
     dst.mkdir(parents=True,exist_ok=True)
     WORK.mkdir(parents=True,exist_ok=True)
@@ -29,6 +31,7 @@ def build(dst):
             '/win32icon:'+str(WORK/'mark.ico'),'/win32manifest:'+str(HERE/'app.manifest'),
             '/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll',
             '/reference:'+str(dst/CORE),'/reference:'+str(dst/FORMS)]
+    if B2:common.append('/define:B2')
     files=[HERE/'ShellSurface.cs',HERE/'Photograph.cs',HERE/'Backdrop.cs']
     for name,opts in [('REDLINE',['/target:winexe']),('Preview',['/target:winexe','/define:PREVIEW'])]:
         subprocess.run(common+opts+['/out:'+str(dst/(name+'.exe'))]+files,check=True)
@@ -40,15 +43,26 @@ def build(dst):
     exe=check/'ShellCheck.exe'
     subprocess.run(common+['/target:exe','/out:'+str(exe)]+files,check=True)
     subprocess.run([exe,'--check'],check=True)
-    subprocess.run([sys.executable,ROOT/'tools/pack-web.py',dst/'Wallpaper.html','--wallpaper'],check=True)
+    if B2:
+        subprocess.run(['node',ROOT/'blender/realtime/scroll/build.cjs','--wallpaper'],
+                       env={**os.environ,'OUTPUT':str(dst)},check=True)
+    else:
+        subprocess.run([sys.executable,ROOT/'tools/pack-web.py',dst/'Wallpaper.html','--wallpaper'],check=True)
     if '--test' in sys.argv:
         probe=check/'WindowSmoke.exe'
         shutil.copy2(dst/'Wallpaper.html',check/'Wallpaper.html')
         subprocess.run(common+['/target:exe','/define:SMOKETEST','/out:'+str(probe)]+files,check=True)
         pictures=[str(Path(q).resolve()) for q in sys.argv[2:] if q.lower().endswith('.png')]
         subprocess.run([probe,*pictures],timeout=50,check=True)
-    if (HERE/'guide.txt').is_file():
-        (dst/'使用说明.txt').write_text((HERE/'guide.txt').read_text('utf-8'),encoding='utf-8-sig')
+    guide=HERE/('guide-b2.txt' if B2 else 'guide.txt')
+    (dst/'使用说明.txt').write_text(guide.read_text('utf-8'),encoding='utf-8-sig')
+    if B2:
+        # Allowlist release files so an older thumbnail folder, profile or test
+        # binary cannot be unintentionally published with the desktop package.
+        with zipfile.ZipFile(dst.parent/'REDLINE-Wallpaper.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as archive:
+            for part in ['Preview.exe','REDLINE.exe',CORE,FORMS,'WebView2Loader.dll',
+                         'WebView2-LICENSE.txt','WebView2-NOTICE.txt','Wallpaper.html','使用说明.txt']:
+                archive.write(dst/part,'REDLINE-Wallpaper/'+part)
     print('Built',dst)
 
 if __name__=='__main__':build(Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/'dist/REDLINE-Wallpaper')

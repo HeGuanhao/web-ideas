@@ -21,7 +21,7 @@ globalThis.RedlineDevelop=function(S,renderer,objects,wallpaper){
   const passCamera=new T.Camera(),pass=new T.Scene();
   const quad=new T.Mesh(new T.PlaneGeometry(2,2));
   quad.frustumCulled=false;pass.add(quad);
-  const u={image:{value:raw.texture},glow:{value:small.texture},smear:{value:wide.texture},
+  const u={focusPlane:{value:new T.Vector3()},image:{value:raw.texture},glow:{value:small.texture},smear:{value:wide.texture},
     zbuffer:{value:raw.depthTexture},pixel:{value:new T.Vector2()},axis:{value:new T.Vector2()},
     opacity:{value:1},tailA:{value:new T.Vector3()},tailB:{value:new T.Vector3()},halation:{value:new T.Vector3()},
     depthScale:{value:new T.Vector3()},diffuser:{value:0},unproject:{value:new T.Matrix4()},
@@ -44,6 +44,9 @@ globalThis.RedlineDevelop=function(S,renderer,objects,wallpaper){
   const highlight=program('Headlamps / diffusion',`
     vec3 exposed(vec2 uv){
       vec4 lit=texture2D(image,uv);
+      // A grazing ray at a silhouette may resolve to a non-finite HDR
+      // texel. It must not seed both wide diffusion passes.
+      if(any(isnan(lit))||any(isinf(lit)))return vec3(0.);
       vec3 v=lit.rgb*(.756+.244*lit.a);
       float e=dot(v,vec3(.29,.58,.13));
       return v*max(0.,smoothstep(.645,1.05,e)*.695+smoothstep(1.,1.55,e)*.33);
@@ -83,7 +86,7 @@ globalThis.RedlineDevelop=function(S,renderer,objects,wallpaper){
       gl_FragColor=vec4(c,1.);
     }`);
   const composite=program('Final colour',`
-    uniform vec3 depthScale,tailA,tailB,halation;
+    uniform vec3 depthScale,tailA,tailB,halation,focusPlane;
     uniform float opacity;
     vec3 taillight(vec3 lamp){
       vec2 v=(q-lamp.xy)*vec2(halation.y,1.)*halation.z;
@@ -111,10 +114,40 @@ globalThis.RedlineDevelop=function(S,renderer,objects,wallpaper){
       vec4 edge=smoothstep(.0018+2.23*span,.0069+6.2*span,stepZ);
       return min(1.,.773*dot(edge,vec4(1.)))*mask;
     }
+    // Depth-aware soft focus for the seated portrait. The falloff follows
+    // the actor in view space. Depth tests protect eyelashes and frame edges.
+    vec3 portrait(vec3 center){
+      float z=depthScale.x/(depthScale.y-texture2D(zbuffer,q).r);
+      float defocus=max(0.,abs(z-focusPlane.x)-focusPlane.y);
+      float amount=1.-exp(-defocus/max(.064,.159*focusPlane.x));
+      float radius=amount*focusPlane.z;
+      if(radius<.34)return center;
+      vec3 light=center;float weight=1.;
+      float limit=.065+.14*defocus;
+      vec2 off=vec2(.731,.682);
+      for(int i=0;i<16;i++){
+        vec2 at=q+off*sqrt((float(i)+.5)*.0625)*pixel*radius;
+        off=mat2(-.737369,.67549,-.67549,-.737369)*off;
+        float depth=depthScale.x/(depthScale.y-textureLod(zbuffer,at,0.).r);
+        float w=1.-smoothstep(limit*.18,limit,abs(z-depth));
+        vec3 c=textureLod(image,at,0.).rgb;
+        w*=1.+.42*smoothstep(.54,.97,c.g);
+        light+=w*c;weight+=w;
+      }
+      return light/weight;
+    }
     void main(){
       vec4 lit=texture2D(image,q);
       vec3 c=lit.rgb;
       float line=stroke(1.-lit.a);
+      if(focusPlane.z>.01){
+        c=portrait(c);
+        // Pull the saturated cyclos and seat into wine tones when
+        // exposing for the face. Leave skin and pale silver neutral.
+        float red=smoothstep(.19,.51,c.r-max(c.g,c.b))*(1.-smoothstep(.36,.61,c.g/max(.001,c.r)));
+        float strength=smoothstep(.0,.84,focusPlane.z)*red;
+        c=mix(c,vec3(c.r*.486,c.g*.67+.037*c.r,c.b*.7+.059*c.r),strength);
+      }
       // Preserve black ink and skin mids. Compress just specular shoulders.
       vec3 excess=max(vec3(0.),c-.849);
       c=min(c,vec3(.849))+excess/(1.+excess*4.62);
@@ -191,6 +224,10 @@ globalThis.RedlineDevelop=function(S,renderer,objects,wallpaper){
     u.depthScale.value.set(factor*cam.near,factor,ink?2./(raw.height*cam.projectionMatrix.elements[5]):0);
     const matte=S.atelier.rig.inkPass;
     matte.value=ink?1:0;
+    const focus=cam.userData.portrait;
+    if(focus&&!objects.active()){
+      u.focusPlane.value.set(focus.d,focus.band,Math.min(8.1,focus.scale*raw.height*(compact?.0033:.0049)));
+    }else u.focusPlane.value.set(0,0,0);
     renderer.clear();renderer.render(scene,cam);
     matte.value=0;
     let source=raw;

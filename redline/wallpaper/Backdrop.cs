@@ -53,10 +53,12 @@ namespace Redline {
                     var file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Wallpaper.html");
                     if(!File.Exists(file))throw new FileNotFoundException("请先把整个压缩包解压，再从同一目录启动程序。","Wallpaper.html");
                     using(var app=new Controller(file,preview)) {
+#if !B2
                         foreach(string arg in args)if(arg.EndsWith(".png",StringComparison.OrdinalIgnoreCase)){
                             app.LoadTake(arg);
                             break;
                         }
+#endif
                         Application.Run(app);
                     }
                 }catch(Exception ex){
@@ -136,7 +138,12 @@ namespace Redline {
                 throw new InvalidOperationException("Could not recall view");
             Preferences.Clear();
             Lens=1;Layout=0;Profile=1;Amount=.82;AutoRest=true;
+#if B2
+            Take="";
+            Console.WriteLine("Probe: recalled settings");
+#else
             Console.WriteLine("Probe: recalled custom camera and settings");
+#endif
 #endif
         }
         internal Rectangle Area {
@@ -231,20 +238,34 @@ namespace Redline {
             Add(Stop?"继续动态":"暂停动态",false,Pause);
             Add(preview?"放到桌面图标下方":"切换到窗口预览",false,delegate { Switch(!preview); });
             tray.Items.Add(new ToolStripSeparator());
+#if !B2
             Add("载入取景照片…",false,PickTake);
+#endif
             var lenses=new ToolStripMenuItem("取景");
             if(recent.Length>0)Sub(lenses,"上次载入的照片",Take.Length>0,Recall);
             Sub(lenses,"车手",Take.Length==0&&Lens==1,delegate{Frame(1);});
             Sub(lenses,"眼神特写",Take.Length==0&&Lens==4,delegate{Frame(4);});
             Sub(lenses,"皮手套",Take.Length==0&&Lens==7,delegate{Frame(7);});
+#if B2
+            Sub(lenses,"手动换挡",Lens==8,delegate{Frame(8);});
+#else
             Sub(lenses,"后颈发束",Take.Length==0&&Lens==8,delegate{Frame(8);});
+#endif
             lenses.DropDownItems.Add(new ToolStripSeparator());
+#if B2
+            Sub(lenses,"木质方向盘",Lens==2,delegate{Frame(2);});
+#else
             Sub(lenses,"座舱全景",Take.Length==0&&Lens==2,delegate{Frame(2);});
+#endif
             Sub(lenses,"踏板与脚舱",Take.Length==0&&Lens==9,delegate{Frame(9);});
             lenses.DropDownItems.Add(new ToolStripSeparator());
             Sub(lenses,"整车",Take.Length==0&&Lens==0,delegate{Frame(0);});
             Sub(lenses,"车尾弧光",Take.Length==0&&Lens==5,delegate{Frame(5);});
+#if B2
+            Sub(lenses,"转速仪表",Lens==6,delegate{Frame(6);});
+#else
             Sub(lenses,"俯视座舱",Take.Length==0&&Lens==6,delegate{Frame(6);});
+#endif
             Sub(lenses,"破镜定格",Take.Length==0&&Lens==3,delegate{Frame(3);});
             tray.Items.Add(lenses);
             var compose=new ToolStripMenuItem("构图");
@@ -371,7 +392,11 @@ namespace Redline {
         internal Backdrop(Controller owner,ShellSurface surface) {
             app=owner;wallpaper=surface;
             AutoScaleMode=AutoScaleMode.None;
+#if B2
+            Text="REDLINE   /   破镜     ·     单击切换镜头     数字键选镜     右键管理";
+#else
             Text="REDLINE   /   动态壁纸预览     ·     单击选取景     右键管理     O 载入原图";
+#endif
             BackColor=Color.FromArgb(62,3,10);
             Icon=owner.Art;
             if(surface!=null) {
@@ -445,6 +470,9 @@ namespace Redline {
 #if SMOKETEST
                 Console.WriteLine("Probe: WebView2 ready, local page");
 #endif
+#if SMOKETEST && B2
+                pass=-1;
+#endif
                 core.Navigate(source.AbsoluteUri+"#wallpaper");
             }catch(Exception ex) {
                 if(!IsDisposed&&!Disposing)Report("未能载入动态壁纸。请检查 Microsoft Edge WebView2 Runtime。\r\n"+ex.Message);
@@ -464,7 +492,11 @@ namespace Redline {
                     ready=true;previousTake=null;previousFrame=previousProfile=-1;previousStrength=-1;previousLayout=-2;
                     Sync(true);pointer.Start();
 #if SMOKETEST
+#if B2
+                    Console.WriteLine("Probe: rendering B2 with parallax");
+#else
                     Console.WriteLine("Probe: rendering imported angle with parallax");
+#endif
                     web.CoreWebView2.PostWebMessageAsJson("{\"x\":-0.85,\"y\":0.33,\"verifyFrame\":true}");
 #endif
                     break;
@@ -474,6 +506,13 @@ namespace Redline {
                     web.CoreWebView2.PostWebMessageAsJson("{\"frame\":4,\"layout\":-1,\"strength\":0.8,\"x\":0.75,\"y\":-0.32,\"verifyFrame\":true}");
                     break;
                 case "drawn":
+#if B2
+                    if(pass==-1) {
+                        pass=0;
+                        web.CoreWebView2.PostWebMessageAsJson("{\"frame\":4,\"layout\":-1,\"strength\":0.8,\"x\":0.75,\"y\":-0.32,\"verifyFrame\":true}");
+                        return;
+                    }
+#endif
                     if(pass++==0) {
                         Console.WriteLine("Probe: portrait responded, switching to suspended glass");
                         web.CoreWebView2.PostWebMessageAsJson("{\"frame\":3,\"layout\":1,\"verifyFrame\":true}");

@@ -10,15 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 ART = ('00-driver.png', '01-redline.png', '02-close-up.png', '03-departure.png')
 
 
-def script(match, wallpaper=False):
+def script(match, wallpaper=False, art=ART, fallback='blender/review/live/poster-12.webp'):
     source = match.group(1)
     code = (ROOT/source).read_text('utf-8')
     if source == 'src/main.js':
-        for name in (() if wallpaper else ART):
+        for name in (() if wallpaper else art):
             encoded = base64.b64encode((ROOT/'art'/name).read_bytes()).decode('ascii')
             code = code.replace(repr(name), repr('data:image/png;base64,' + encoded))
         code = code.replace("'art/'+files[i]", 'files[i]')
-        fallback='blender/review/live/poster-12.webp'
         encoded=base64.b64encode((ROOT/fallback).read_bytes()).decode('ascii')
         code=code.replace(fallback,'data:image/webp;base64,'+encoded)
     elif source == 'vendor/three.min.js':
@@ -42,7 +41,8 @@ def package(path,wallpaper=False):
     html = template.replace('<link rel="stylesheet" href="src/style.css">', '<style>' + css + '</style>')
     html = re.sub(r'<script src="(.*?)"></script>', lambda m:script(m,wallpaper), html)
     if ('script src=' in html or 'rel="stylesheet"' in html or "'art/'+files[i]" in html
-            or html.count('data:image/png;base64,') != (0 if wallpaper else len(ART)) or html.count('data:image/jpeg;base64,') != 6
+            or html.count('data:image/png;base64,') != (0 if wallpaper else len(ART))
+            or html.count('data:image/jpeg;base64,') != maps.JPEG_COUNT
             or html.count('data:image/webp;base64,') != 2 or 'globalThis.RedlineBreeze=' not in html
             or 'globalThis.RedlineThumbs=' not in html or 'globalThis.RedlineWallPicker=' not in html
             or 'globalThis.RedlineArchive="' not in html):

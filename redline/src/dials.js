@@ -2,7 +2,7 @@
 // clockwise from the lower-left stop, in the driver's frame of reference.
 globalThis.RedlineInstruments = function(S) {
   'use strict';
-  const {T,mesh,ring,stick,oval,group,m,series,tube}=S;
+  const {T,mesh,patch,stick,oval,group,m,series}=S;
   const {sin,cos,PI}=Math, TAU=2*PI;
   const {chrome,alloy,ink,ivory,red}=m;
   const sweep=t=>PI*(1.24-1.48*t);
@@ -92,7 +92,12 @@ globalThis.RedlineInstruments = function(S) {
         c.restore();
         line(86,-224,86,212,4.1,'#ff4421');
       }else if(i===7){
-        text('R E D L I N E',0,-5,69,'#e5d7c0','italic 900');
+        // All five legends share one strip on the same atlas as the dials.
+        c.fillStyle='#161215';c.fillRect(-265,-265,530,530);
+        c.save();c.scale(1,218/12);
+        const legends=['LIGHTS','WIPER','HEAT','PUMP','START'];
+        legends.forEach((label,j)=>text(label,(j-2)*101.6,.14,15.1,'#dac5a9'));
+        c.restore();
       }else{
         c.fillStyle='#9a0e19';c.fillRect(-265,-265,530,530);
         round(223,'#ed977b',5);
@@ -116,7 +121,7 @@ globalThis.RedlineInstruments = function(S) {
     mat.userData={kind:0,color:0x1a1416};
     return mat;
   }
-  const paperMat=atlas();
+  const paperMat=atlas(),crystal=S.surface('Gauge crystal',0xe6ecef,13);
   function print(parent,x,y,z,r,i,height=0){
     const geo=height?new T.PlaneGeometry(r*2,height):new T.CircleGeometry(r,72);
     const attr=geo.attributes.uv;
@@ -128,22 +133,29 @@ globalThis.RedlineInstruments = function(S) {
   }
   const needles=[];
   function dial(parent,rotors,i,x,y,z,r,position){
-    const shell=group(parent,x,y,z),big=i<2;
-    stick(shell,ink,[0,0,-.016],[0,0,.009],r*1.15,r*1.14,64);
-    stick(shell,alloy,[0,0,.006],[0,0,.0129],r*1.137,r*1.09,64);
-    ring(shell,chrome,0,0,.014,r*1.052,r*.051,'z',80,12);
-    ring(shell,ink,0,0,.012,r*.99,r*.035,'z',72,10);
-    ring(shell,alloy,0,0,.012,r*.951,r*.008,'z',64,7);
+    const shell=group(parent,x,y,z),n=i<2?72:56;
+    // Section through a spun bezel. Keep the movement behind the glass and
+    // the index scale inside the seal, including at an oblique viewing angle.
+    const turn=(mat,profile)=>patch(shell,mat,series(n,t=>{
+      const a=TAU*t-PI*.5;
+      return profile.map(([k,d])=>[r*k*cos(a),r*k*sin(a),d]);
+    }));
+    turn(ink,[[1.148,-.014],[1.148,.006],[1.135,.0086],[1.04,.0089],[1.04,.0128],[.0001,.0128]]);
+    turn(alloy,[[1.132,.007],[1.13,.0125],[1.118,.014],[1.046,.0186]]);
+    turn(chrome,[[1.113,.0141],[1.099,.0169],[1.082,.0209],[1.064,.0219],
+      [1.018,.0221],[.998,.0215],[.985,.0202],[.979,.0181]]);
+    turn(ink,[[1,.0187],[.98,.0203],[.965,.0205],[.956,.0198],[.956,.0144]]);
+    turn(crystal,[[.961,.02023],[.789,.02204],[.566,.02381],[.339,.0248],[.138,.0254],[.0001,.0256]]);
     print(shell,0,0,.01485,r*.975,i);
     const needle=group(rotors,x,y,z+.018,'Dial pointer '+i);
     stick(needle,red,[-r*.244,0,0],[r*.866,0,0],r*.032,r*.011,10);
     stick(needle,ivory,[r*.208,0,r*.03],[r*.815,0,r*.012],r*.009,r*.0065,7);
-    oval(shell,ink,0,0,.0185,.106*r,.106*r,.0036);
-    oval(shell,chrome,0,0,.021,.059*r,.059*r,.0022);
+    oval(shell,ink,0,0,.0185,.106*r,.106*r,.0036,16);
+    oval(shell,chrome,0,0,.021,.059*r,.059*r,.0022,14);
     for(const s of [-1,1]){
       const x0=s*r*.73,y0=-r*.55;
-      oval(shell,alloy,x0,y0,.014,.031*r,.031*r,r*.021,10);
-      stick(shell,ink,[x0-r*.02,y0,.014+r*.015],[x0+r*.02,y0,.014+r*.015],.005*r);
+      oval(shell,alloy,x0,y0,.01485,.031*r,.031*r,r*.018,10);
+      stick(shell,ink,[x0-r*.02,y0,.01485+r*.015],[x0+r*.02,y0,.01485+r*.015],.005*r,.005*r,6);
     }
     needle.rotation.z=sweep(position);
     needles.push([needle,position,i]);
@@ -154,5 +166,5 @@ globalThis.RedlineInstruments = function(S) {
       ob.rotation.z=sweep(a+motion*(.43-.47*cos(p*PI*1.39)+.14*sin(p*PI*4.2)+.037*sin(53*p+i)));
     }
   }
-  return {print,dial,update};
+  return {print,dial,update,crystal};
 };

@@ -1,0 +1,61 @@
+"""B2 • working values in linear RGB, tuned with the locked portrait cameras."""
+def solid(color=(1,1,1),rough=.56,metal=0.,**other):
+    return dict(color=color,rough=rough,metal=metal,**other)
+def grain(name,color=(1,1,1),rough=1.,bump=1.,**other):
+    return solid(color,rough,map=name+'.jpg',orm=(name+'-r.jpg' if name not in ('rib','twill') else None),
+                 bump=name+'-n.jpg',bumpScale=bump,**other)
+def leather(color,rough=1.,bump=.77,**kw):
+    return grain('nappa',color,rough,bump,**kw)
+
+SWATCH={
+    'complexion':grain('skin',bump=.305,spec=.37,two=True,tile=False),
+    'iris':solid(rough=.39,map='stroma.jpg',light='iris-light.jpg',emit=[.21,.21,.21],tile=False,spec=.31),
+    'cornea':solid((.32,.30,.35),.104,alpha=.035,spec=.21),
+    'lashline':solid((.018,.009,.012),.68,two=True,spec=.16),
+    'lashes':solid(rough=.72,two=True,spec=.15),
+    'lid':solid((.39,.136,.113),.50,two=True,spec=.26),
+    'tear':solid((.42,.146,.124),.32,two=True,spec=.48),
+    'brow':solid(rough=.69,two=True,spec=.21),
+    'acetate':solid((.009,.0068,.009),.264,.08,coat=.42,gloss=.171),
+    'optics':solid((.246,.193,.20),.15,alpha=.062,spec=.43),
+    'pin':solid((.52,.48,.43),.28,.91),
+    'silver':solid((.66,.63,.59),.225,.94),
+    'band':solid((.403,.012,.02),.324,.35,coat=.25),
+    'roots':solid(rough=.67,two=True,spec=.38),
+    'locks':solid(rough=.583,map='undercoat.png',two=True,spec=.56),
+    'veil':solid(rough=.53,map='veil.png',two=True,cut=.32,spec=.61,tile=False),
+    'flyaway':solid(rough=.601,two=True,spec=.43),
+    'stand':grain('jersey',(.042,.034,.039),.93,.67,two=True,spec=.35),
+    'ruby':grain('jersey',(.685,.037,.031),.98,.6,two=True),
+    'vest':grain('jersey',(.745,.65,.602),.995,.59,two=True,spec=.4),
+    'piping':solid((.017,.013,.015),.713,two=True,spec=.46),
+    'waist':grain('rib',(.031,.025,.028),.819,.43,two=True,spec=.39),
+    'jersey':grain('jersey',(.031,.025,.03),.99,.73,two=True,spec=.41),
+    'ribbon':grain('jersey',(.93,.843,.781),.97,.64,two=True,spec=.47),
+    'rib':grain('rib',(.032,.026,.031),.827,.59,two=True,spec=.42),
+    'brass':solid((.29,.253,.23),.315,.84,two=True),
+    'links':solid((.244,.237,.238),.38,.75,two=True),
+    'twill':grain('twill',(.0245,.021,.026),.831,.76,two=True,spec=.41),
+    'glace':leather((.021,.016,.02),1.,.75,two=True,spec=.64),
+    'suede':leather((.026,.018,.021),1.,.94,two=True,spec=.4),
+    'wrist':solid((.44,.229,.194),.523,two=True,spec=.46),
+    'belt':solid((.014,.010,.013),.389,two=True,spec=.59),
+    'welt':solid((.024,.017,.023),.503,two=True,spec=.46),
+    'gusset':solid((.012,.009,.011),.57,two=True,spec=.51),
+    'shoe':solid((.02,.015,.019),.337,.06,two=True,coat=.16),
+    'burnish':solid((.019,.013,.016),.29,two=True),
+    'sole':solid((.013,.011,.013),.625,two=True),
+    'rubber':solid((.013,.011,.013),.644,.04,two=True,spec=.56),
+    'polish':solid((.018,.014,.02),.246,.62,two=True,coat=.935,gloss=.116),
+    'satin':solid((.377,.337,.314),.284,.858,two=True),
+    'blacksteel':solid((.022,.018,.019),.31,.64,two=True),
+    'chrome':solid((.786,.739,.712),.145,.962,two=True),
+    'mirror':solid((.445,.408,.391),.16,.97,two=True),
+    'screen':solid((.19,.119,.147),.116,alpha=.115,two=True,spec=.69),
+    'enamel':solid((.53,.009,.019),.278,.17,coat=.55,two=True),
+    'walnut':grain('walnut',(1.,.967,.841),.944,.62,coat=.546,gloss=.153,two=True),
+    'cord':solid((.124,.012,.016),.498,two=True),
+    'seat':leather((.261,.035,.047),1.,.498,two=True,spec=.704),
+    'dash':leather((.037,.024,.028),1.,.682,two=True,spec=.64),
+    'stitch':solid((.49,.27,.146),.625,two=True)
+}

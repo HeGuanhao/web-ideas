@@ -1,11 +1,11 @@
-// A prop pane stands in front of the moving car. It is separate from the
-// windscreen, with its own occlusion, refraction, crack propagation and flight.
+// Screen fracture at contact, then physical fragments in world space.
+// There is no intact pane in the studio in front of the windshield.
 globalThis.RedlineObjects=function(S){
   'use strict';
   const {T}=S,plate=RedlineFracture(T);
   const root=new T.Scene();
   const uniforms={image:{value:null},opaqueDepth:{value:null},pixel:{value:new T.Vector2()},
-    tick:{value:0},flash:S.atelier.rig.flare,extent:{value:new T.Vector3(...plate.bounds)},
+    tick:{value:0},flash:S.atelier.rig.flare,contactPoint:{value:new T.Vector2()},
     drift:{value:0},suspension:{value:new T.Vector2()},perimeters:{value:plate.support}};
   const vertexShader=`
     uniform float tick;
@@ -109,11 +109,12 @@ globalThis.RedlineObjects=function(S){
     uniform sampler2D image,opaqueDepth;
     uniform vec2 pixel;
     uniform float tick,flash,drift;
-    uniform vec3 extent;
+
     varying vec3 n0,point,info;
     varying vec2 screen;
     void main(){
       vec2 q=gl_FragCoord.xy*pixel;
+      if(info.z<=.004)discard;
       float d=textureLod(opaqueDepth,q,0.).r;
       if(gl_FragCoord.z>d+.000002)discard;
       vec3 v=normalize(cameraPosition-point);
@@ -137,11 +138,10 @@ globalThis.RedlineObjects=function(S){
       float slab=screen.x+.467*screen.y-.27*drift;
       float light=.221*band(slab,-.67,.123,.142)+.108*band(slab,-.36,.037,.035)
                  +.125*band(slab,1.86,.081,.245)+.061*band(slab,2.35,.387,.227);
-      float outline=1.-smoothstep(.005,.012,min(extent.x-abs(screen.x),min(screen.y-extent.y,extent.z-screen.y)));
       vec3 cold=vec3(.87,.954,1.);
       vec3 base=mix(refracted*vec3(.934,.962,.979),vec3(.304,.252,.293),.087+.056*hot);
       base=mix(base,source*vec3(.89,.916,.935),min(.824,fres+.108*hot));
-      base+=cold*(light*(1.-hot)+.28*gleam+.28*outline*(1.-release));
+      base+=cold*(light*(1.-hot)+.28*gleam);
       float rim=edge*release;
       // Distinct narrow and broad highlights on the ground and polished edges.
       float keyGlint=pow(max(0.,dot(rv,normalize(vec3(-.48,.784,-.314)))),69.);
@@ -157,7 +157,7 @@ globalThis.RedlineObjects=function(S){
         base+=contact*cold*edge*1.15;
         base+=vec3(1.,.765,.589)*flash*(.023+.20*rim);
       #endif
-      float fade=smoothstep(.38,1.728,depth)*(1.-smoothstep(.501,.718,tick));
+      float fade=smoothstep(.004,.05,info.z)*smoothstep(.38,1.728,depth)*(1.-smoothstep(.501,.718,tick));
       float focus=1.-smoothstep(1.1,3.03,depth);
       float contrast=mix(1.,.802,hot)-.266*focus;
       float shade=1.-smoothstep(.005,.338,point.y);
@@ -172,6 +172,9 @@ globalThis.RedlineObjects=function(S){
     mesh.renderOrder=isChip?1:0;
     root.add(mesh);
   }
+  const screen=RedlineScreen(T,uniforms);
+  root.add(screen);
+  const strike=new T.Vector3();
   let active=false;
   function resize(w,h){uniforms.pixel.value.set(1/w,1/h)}
   function update(p,tm,cam,center,distance,width,height,spin,elev,narrow,held=false){
@@ -179,15 +182,29 @@ globalThis.RedlineObjects=function(S){
     uniforms.tick.value=now;
     uniforms.suspension.value.set(held?.038*Math.sin(tm*.83):0,held?.047*Math.sin(tm*.49):0);
     uniforms.drift.value=spin;
-    active=now<.718;
-    root.children[1].visible=now>.008;
-    S.atelier.rig.flare.value=.735*Math.exp(-(((now-.029)/.035)**2))+.312*Math.exp(-(((now-.106)/.13)**2));
+    active=now>=0&&now<.718;
+    root.children[0].visible=active&&now>.004;
+    root.children[1].visible=active&&now>.008;
+    screen.visible=active&&now<.235;
+    if(screen.visible){
+      // Project the central grille at the instant of impact. Hold the
+      // impact mark still as the camera moves beyond the screen.
+      if(cam.userData.contact)uniforms.contactPoint.value.copy(cam.userData.contact);
+      else{
+        cam.updateMatrixWorld();
+        strike.set(0,.468,plate.pane).project(cam);
+        const limit=x=>Math.max(.18,Math.min(.82,.5+x*.5));
+        uniforms.contactPoint.value.set(limit(strike.x),limit(strike.y));
+      }
+    }
+    S.atelier.rig.flare.value=active?Math.min(1,now*205)*(.735*Math.exp(-(((now-.029)/.035)**2))+.312*Math.exp(-(((now-.106)/.13)**2))):0;
   }
   function draw(renderer,cam,color,depth){
     uniforms.image.value=color;uniforms.opaqueDepth.value=depth;
     renderer.render(root,cam);
   }
-  return {root,resize,update,draw,active:()=>active,travel:plate.travel,hit:plate.hit};
+  return {root,resize,update,draw,active:()=>active,travel:plate.travel,hit:plate.hit,
+    sheetCount:plate.cells.length,chipCount:plate.splints.instanceCount};
 };
 
 // The wallpaper can hold one instant of the film. Make the second scene on

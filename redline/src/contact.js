@@ -6,9 +6,45 @@ globalThis.RedlineContact=function(T){
   const nx=80,ny=96,nz=212,xy=nx*ny,step=.0028;
   const low=new T.Vector3(-.918,.658,-.051),size=new T.Vector3(nx,ny,nz).multiplyScalar(step);
   const uniforms={sillMap:{value:null},sillMin:{value:low},sillSize:{value:size}};
+  const live=typeof globalThis.RedlineRhythm==='function';
+  // Bath the fixed forearm in a small distance field, then trace the moving
+  // phalanges as tapered capsules. Sampling a static glove leaves a second,
+  // motionless set of fingers in the chrome and black lacquer.
+  const bones=live?Array.from({length:16},()=>new T.Vector4()):[];
+  const previous=live?new Float32Array(4):null;
+  let dirty=false;
+  if(live)uniforms.fingerBone={value:bones};
+  const step01=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+  function fingers(bind,u){
+    if(!live||!bind.probes)return;
+    const angles=[u.tap.value,u.pip.value,u.dip.value];
+    for(let i=0;i<4;i++){
+      const pose=angles[0].getComponent(i);
+      if(Math.abs(pose-previous[i])>.036){dirty=true;previous[i]=pose}
+      for(let j=0;j<4;j++){
+        const k=4*i+j;
+        let [x,d,h,arc,r]=bind.probes[k];
+        const w=step01((x-392)/43)*step01((d-256)/94)*u.rock.value;
+        for(let z=2;z>=0;z--){
+          const [a,b,t]=bind.pivots[i*3+z];
+          const angle=angles[z].getComponent(i)*(z===0?step01((d-a+10)/24):step01((arc-t+(z===1?10:8))/(z===1?21:16)));
+          const c=Math.cos(angle),s=Math.sin(angle);
+          const off=d-a;
+          d=a+c*off+s*(h-b);h=b+c*(h-b)-s*off;
+        }
+        d+=w*.029*(h-286);
+        h-=w*(.77+.024*(d-252));
+        if(bind.frame){
+          const m=bind.frame,b=bind.offset;
+          const apply=j=>m[j][0]*x+m[j][1]*d+m[j][2]*h+b[j];
+          bones[k].set(-.322-.001*apply(0),1.145-.001*apply(2),.418-.001*apply(1),r*.001);
+        }else bones[k].set(-.322-x*.001,1.145-h*.001,.418-d*.001,r*.001);
+      }
+    }
+  }
+  function changed(){const x=dirty;dirty=false;return x}
   function mount(actor){
-    // Sample the actual triangles, including the inner faces of all four
-    // fingertips. The grip and cuff are pinned in both animation clips.
+    // Sample the actual triangles, except those tracked by the dynamic field.
     const work=new Uint16Array(xy*nz),max=24*24;
     work.fill(max);
     const a=new T.Vector3(),b=a.clone(),c=a.clone(),edge=a.clone();
@@ -24,7 +60,9 @@ globalThis.RedlineContact=function(T){
     actor.traverse(mesh=>{
       if(!mesh.isMesh||!/^Driver \/ (leather|knit|stripe|gusset|seam)$/.test(mesh.name))return;
       const g=mesh.geometry,v=g.getAttribute('position'),idx=g.index?.array;
+      const joint=live&&mesh.name==='Driver / leather'?g.getAttribute('studioLight'):null;
       for(let i=0,n=idx?idx.length:v.count;i<n;i+=3){
+        if(joint&&joint.getY(idx?idx[i]:i)>.12&&joint.getZ(idx?idx[i]:i)>.22)continue;
         a.fromBufferAttribute(v,idx?idx[i]:i);
         if(a.x>-.660||a.z>.57||a.y<.63)continue;
         b.fromBufferAttribute(v,idx?idx[i+1]:i+1);
@@ -88,10 +126,37 @@ globalThis.RedlineContact=function(T){
     uniforms.sillMap.value=tex;
     return count;
   }
+  const active=live?`
+    uniform vec4 fingerBone[16];
+    void leatherTrace(vec3 p,vec3 ray,inout float gap,inout float shade){
+      if(p.z<-.14 || p.z>.225 || p.y<.66)return;
+      for(int i=0;i<4;i++){
+        vec4 a=fingerBone[4*i];
+        // Project the tapered segment onto the plane normal to the ray.
+        // The penumbra broadens with the reflection's distance from paint.
+        for(int j=1;j<4;j++){
+          vec4 b=fingerBone[4*i+j];
+          vec3 v=b.xyz-a.xyz,u=a.xyz-p;
+          float l=max(1e-8,dot(v,v)),h=dot(ray,v);
+          float t=clamp(-dot(u,v)/l,0.,1.);
+          gap=min(gap,length(u+t*v)-mix(a.w,b.w,t));
+          float s=clamp(dot(u,h*ray-v)/max(1e-8,l-h*h),0.,1.);
+          vec3 delta=u+s*v;
+          float dist=dot(delta,ray);
+          float edge=length(delta-dist*ray)-mix(a.w,b.w,s);
+          float pen=.0016+.085*max(0.,dist);
+          float veil=(1.-smoothstep(-pen*.8,pen,edge))*smoothstep(-.008,.004,dist);
+          shade=max(shade,veil*(1.-smoothstep(.056,.212,dist)));
+          a=b;
+        }
+      }
+    }
+  `:'';
   const shader=`
     #if FINISH==1 || FINISH==2
     uniform highp sampler3D sillMap;
     uniform vec3 sillMin,sillSize;
+    ${active}
     float hullGap(vec3 q){
       vec3 o=q-sillMin;
       vec3 inn=clamp(o,vec3(0.),sillSize);
@@ -100,7 +165,9 @@ globalThis.RedlineContact=function(T){
     vec3 sillLight(vec3 p,vec3 ray,vec3 paint){
       if(p.x>-.676 || p.x<-.965 || p.y<.475 || p.y>.893 || p.z<-.26 || p.z>.685)return paint;
       float nearGap=hullGap(p);
-      float dim=mix(.405,1.,smoothstep(.0007,.023,nearGap));
+      float localGap=nearGap,silhouette=0.;
+      ${live?'leatherTrace(p,ray,localGap,silhouette);':''}
+      float dim=mix(.405,1.,smoothstep(.0007,.023,localGap));
       float range=max(.001,nearGap*.89),veil=1.,travel=range;
       for(int i=0;i<16;i++){
         if(range>.275)break;
@@ -111,7 +178,7 @@ globalThis.RedlineContact=function(T){
         if(veil<.015)break;
         range+=max(.0017,.88*d);
       }
-      float mask=(1.-veil)*(1.-smoothstep(.052,.265,travel));
+      float mask=max(silhouette,(1.-veil)*(1.-smoothstep(.052,.265,travel)));
       mask*=smoothstep(-.94,-.88,p.x)*(1.-smoothstep(-.736,-.676,p.x));
       mask*=smoothstep(.49,.615,p.y)*(1.-smoothstep(.83,.893,p.y));
       mask*=smoothstep(-.26,-.12,p.z)*(1.-smoothstep(.48,.68,p.z));
@@ -120,5 +187,5 @@ globalThis.RedlineContact=function(T){
     }
     #endif
   `;
-  return {mount,uniforms,shader};
+  return {mount,uniforms,shader,changed,fingers};
 };

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REDLINE · 车材校样</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0;background:#101011;color:#f4f3f1;font-family:Arial,"Microsoft YaHei",sans-serif }
+  .wrap { width:min(100%,1680px);margin:0 auto;padding:18px 2vw 24px }
+  nav { display:flex;align-items:center;gap:5px;justify-content:center;margin:6px auto 16px }
+  nav a { border-radius:30px;text-decoration:none;padding:.65em 1.5em;color:#bbb6b6;font-size:14px }
+  nav a:hover { color:white }
+  nav a[aria-current] { color:#251e1b;background:#faf5ee }
+  #plate { background:#202022;position:relative;--pad:clamp(19px,2.1vw,34px);padding:0 var(--pad) }
+  header,footer,.light { display:flex;align-items:center;justify-content:space-between }
+  header { padding:clamp(19px,1.9vw,30px) 0 16px;border-bottom:1px solid #49494a }
+  h1 { font-size:clamp(21px,2.05vw,34px);font-weight:600;margin:0;letter-spacing:.09em }
+  header small,footer { color:#b4b1b0;font-size:clamp(12px,.96vw,16px) }
+  header small { letter-spacing:.11em }
+  header b { padding-right:.82em;color:white;font-size:1.42em;letter-spacing:-.04em;font-style:italic;font-weight:900 }
+  h2 { margin:0 }
+  .light { gap:12px;justify-content:flex-start;padding:15px 0 12px;font-size:clamp(13px,1.06vw,18px);font-weight:500;letter-spacing:.07em }
+  .light::before { content:"";background:#ddd;width:19px;height:3px }
+  .light.live::before { background:#f53135 }
+  .light span { font-size:.72em;letter-spacing:.14em;color:#b4b1b0 }
+  .samples { display:grid;grid-template-columns:repeat(var(--count),1fr);text-align:center }
+  .label { padding:1.25em .35em .95em;font-size:clamp(11px,1vw,16px);line-height:1.6 }
+  .label strong { display:block;font-size:1.14em;font-weight:600;letter-spacing:.07em }
+  .label small { color:#c2bdbc;font-size:.89em }
+  .paint { display:flex;justify-content:center;align-items:center;gap:10px }
+  .paint i { display:inline-block;width:19px;height:12px;background:var(--swatch);box-shadow:0 0 0 1px #eee3 }
+  .paint code { font:500 .85em/2 Consolas,monospace;color:#eee;letter-spacing:.08em }
+  .samples { overflow:hidden }
+  #neutral { background:#575657 }
+  #red { background:#4b2226 }
+  .samples img { width:calc(100% + 1px);margin-left:-.5px;display:block }
+  .label { background:#202022 }
+  .caption { border-top:1px solid #49494a;margin-top:13px;padding:16px 0 21px;line-height:1.7 }
+  #status { text-align:center;color:#eee;line-height:2.4 }
+  .caption span:last-child { font-size:.86em;letter-spacing:.15em }
+  @media(max-width:720px) {
+    .wrap { padding:10px 0 0 }
+    header small { font-size:0 }
+    header b { font-size:17px }
+     .samples {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .label {padding:.6em .2em}
+    .caption span:last-child {display:none}
+    nav a {padding:.56em 1em}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="材质类别">
+    <a href="#leather">座舱皮革</a><a href="#trim">内饰材质</a><a href="#body">车身与车轮</a>
+  </nav>
+  <div id="status" role="status">读取本地材质</div>
+  <main id="plate" hidden>
+    <header><h1></h1><small><b>REDLINE</b> MATERIAL STUDIES</small></header>
+    <section><h2 class="light">中性棚灯 <span>NEUTRAL STUDIO</span></h2><div class="samples" id="neutral"></div></section>
+    <section><h2 class="light live">红色场景光 <span>RED STAGE</span></h2><div class="samples" id="red"></div></section>
+    <footer class="caption"><span id="note"></span><span id="page"></span></footer>
+  </main>
+</div>
+<script src="../vendor/three.min.js"></script>
+<script src="../textures/maps.js"></script>
+<script src="../src/contact.js"></script>
+<script src="../src/atelier.js"></script>
+<script src="../src/studio.js"></script>
+<script src="../src/dials.js"></script>
+<script src="../src/upholstery.js"></script>
+<script src="../src/cockpit.js"></script>
+<script src="../src/coachwork.js"></script>
+<script src="../src/roadster.js"></script>
+<script src="car-materials.js"></script>
+</body>
+</html>

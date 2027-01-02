@@ -35,8 +35,13 @@ globalThis.RedlineAtelier=function(T,renderer){
     uniform mat4 lightSpace;
     uniform sampler2D woolColor,woolNormal,woolProperties;
     uniform sampler2D hideColor,hideNormal,hideProperties;
-    const vec3 lampDir=vec3(-.5453,.7428,-.3886);
-    const vec3 rimDir=vec3(.304,.411,.859);
+    #ifdef REDLINE_NEUTRAL_STUDIO
+      const vec3 lampDir=vec3(-.562,.647,.516), rimDir=vec3(.642,.447,-.621);
+      const vec3 kick=vec3(.534), rimFill=vec3(.119), rimScatter=vec3(.022);
+    #else
+      const vec3 lampDir=vec3(-.5453,.7428,-.3886), rimDir=vec3(.304,.411,.859);
+      const vec3 kick=vec3(1.62,.145,.093), rimFill=vec3(.33,.044,.029), rimScatter=vec3(.062,.006,.005);
+    #endif
     vec3 linearOf(vec3 c){return c*c;}
     vec3 expose(vec3 c){return sqrt(max(c,vec3(0.)));}
     float compareLight(vec3 s,vec2 delta,vec2 slope,float bias){
@@ -114,13 +119,13 @@ globalThis.RedlineAtelier=function(T,renderer){
       float edge=pow(1.-nv,4.);
       vec3 D=linearOf(base*sampleRGB.x);
       vec3 envLight=vec3(.22,.198,.228)+vec3(.28,.24,.24)*(.5+.5*n.y);
-      envLight+=vec3(.33,.044,.029)*max(0.,dot(rimDir,n));
+      envLight+=rimFill*max(0.,dot(rimDir,n));
       vec3 glossy=ggx(n,v,lampDir,rough,vec3(.035))*shot*vec3(1.06,.985,.935);
-      glossy+=ggx(n,v,rimDir,rough,vec3(.04))*vec3(1.62,.145,.093)*(.65+flare);
+      glossy+=ggx(n,v,rimDir,rough,vec3(.04))*kick*(.65+flare);
       vec3 indirect=env(r,p,rough*1.4);
       vec3 c=D*(envLight+vec3(1.,.94,.91)*nl*.91*shot)+glossy;
       c+=linearOf(indirect)*(.008+.082*edge)*(1.-rough*.46);
-      c+=vec3(.062,.006,.005)*pow(max(0.,dot(rimDir,n)),6.)*(.12+edge);
+      c+=rimScatter*pow(max(0.,dot(rimDir,n)),6.)*(.12+edge);
       c+=vec3(.102,.049,.035)*flare*(.07+edge)*nl;
       return expose(c*ao*ao);
     }
@@ -129,15 +134,7 @@ globalThis.RedlineAtelier=function(T,renderer){
       f=f*f*(3.-2.*f);
       return mix(mix(hash(a),hash(a+vec2(1.,0.)),f.x),mix(hash(a+vec2(0.,1.)),hash(a+1.),f.x),f.y);
     }
-    vec3 walnut(vec3 p,vec3 dye,float wheel){
-      vec2 q=mix(vec2(p.x+.37*p.z,p.y-.11*p.x),vec2(p.x-p.y*.5,p.z+.627*p.y),wheel);
-      float w=stain(q*vec2(5.,13.))+.41*stain(q*vec2(19.,77.));
-      vec2 c=q*vec2(21.,167.);
-      c.y+=9.*w+.27*sin(7.*c.x);
-      float grain=.72*stain(c)+.28*stain(c*vec2(1.62,4.8));
-      float stripe=sin(c.y*2.+grain*4.)*.13;
-      return dye*(.643+.65*grain+stripe)+vec3(.061,.025,.007)*w;
-    }
+
   `;
   // World-space shadow rig is locked to the chassis. The depth pass excludes
   // film glass and the optical surfaces. Its map can be reused across view changes.
@@ -174,7 +171,8 @@ globalThis.RedlineAtelier=function(T,renderer){
     let lastWeight=-3,lastYaw=-3,lastPitch=-3,lastLift=-3,valid=false;
     function draw(force=false){
       const a=driver.gust(),b=rig.look.value.x,c=rig.look.value.y;
-      if(valid&&!force&&Math.abs(a-lastWeight)<.081&&Math.abs(b-lastYaw)<.0105
+      const moved=contact.changed();
+      if(valid&&!moved&&!force&&Math.abs(a-lastWeight)<.081&&Math.abs(b-lastYaw)<.0105
           &&Math.abs(c-lastPitch)<.0085&&Math.abs(rig.sway.value-lastLift)<.508)return;
       lastLift=rig.sway.value;
       lastWeight=a;lastYaw=b;lastPitch=c;valid=true;

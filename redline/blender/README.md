@@ -1,5 +1,13 @@
 # REDLINE · Blender 车手工程
 
+**2.0**　[当前网页与动态壁纸](realtime/scroll/README.md) · [下载六份源工程](../masters/README.md) · [各阶段定版图](../masters/index.html)
+
+先看 [头模、全身 B](figure/README.md)、[坐姿绑定](cruise/README.md)和[驾驶动作](acting/README.md)。车手和车的合模以第 131 帧为准。网页中的手动挡和踏板动作在 B2 骨架上实时解算。
+
+[轻量版工程](../models/b2/Redline-tour.blend) 与 [近景版工程](../models/b2/Redline-detail.blend) 可直接打开。查看[低模制作说明](realtime/README.md)。
+
+## 1.0 历史工程
+
 [单手搭门彩色工程](driver-live.blend)　·　[彩色试渲](review/index.html#live)　·　[双手握盘灰模](driver.blend)　·　[互动网页](../index.html)
 
 [![戴黑框眼镜的车手，单手搭门，右手扶着木方向盘](review/live/poster-12.webp)](review/live/poster-12.webp)

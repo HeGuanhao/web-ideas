@@ -1,6 +1,13 @@
 # REDLINE 制作交接
 
-**当前版本**　白发黑框车手左手搭门、右手扶轮，网页、Windows 动态壁纸和 Blender 彩色工程共用这一坐姿。作品是可自由取景的实时 3D 展示。保留红黑白、复古敞篷车和单次破镜的节奏，避免增加驾驶操作、赛道、自动连播和强制镜头。
+**当前版本 2.0**　[网页与桌面壁纸下载](README.md) · [网页实拍](art/scroll/Preview.jpg) · [换挡与踩油门](art/scroll/Shift.jpg) · [桌面取景](art/scroll/Desktop.jpg)
+
+1. [六份 Blender 文件及校验](masters/README.md)独立发布。确认过的头模、站姿 B、车辆和人车合模以 `masters` 下的记录为准。第三步以第 131 帧为基准。另保留坐姿绑定、无车身遮挡的动作台架。
+2. [Tour](models/b2/Tour.html) 和 [Detail](models/b2/Detail.html) 是两套可独立取景的模型，也是网页打包输入。两者共用一套动作。对应 GLB、可编辑低模和 [校验记录](models/b2/manifest.json) 在同一目录。
+3. 当前 [V6 源码、复现和验证](blender/realtime/scroll/README.md) 支持滚动、倒放、定格待机、选撞点、敲指和手脚联动。壁纸使用同一套变形与灯光，Windows 宿主见 [wallpaper](wallpaper/)。制作时保留三个已经配准的近景数据包和三个首屏封面。
+4. [角色参考](art/driver-v2/README.md)、[服装](blender/figure/README.md)、[动作](blender/acting/README.md)、[汽车](tools/CAR.md)和[材质](textures/README.md)随仓库保存。旧分镜单独保留用于重建和对照，V6 的运行无需旧版成片。
+
+以下旧版的快捷键与下载仅适用于 1.0。
 
 ## 换机先看
 

@@ -57,7 +57,11 @@ namespace Redline {
                 return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"probe-settings.txt");
 #else
                 return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+#if B2
+                                    "Redline","desktop-b2.txt");
+#else
                                     "Redline","desktop-v1.txt");
+#endif
 #endif
             }
         }

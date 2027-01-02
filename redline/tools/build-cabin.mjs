@@ -10,10 +10,12 @@ import '../src/cockpit.js';
 globalThis.FileReader??=class{
   async readAsArrayBuffer(blob){this.result=await blob.arrayBuffer();this.onloadend()}
 };
-const base=new URL('../blender/scratch/',import.meta.url);
+const fitted=process.argv.includes('--ensemble');
+const base=new URL(fitted?'../masters/vehicle/data/':'../blender/scratch/',import.meta.url);
 await mkdir(base,{recursive:true});
 const S=globalThis.RedlineStudio(T),car=new T.Group();
 S.trimExport=true;
+S.ensembleExport=fitted;
 S.dialCanvas=createCanvas(2048,2048);
 const cockpit=globalThis.RedlineCockpit(S,car);
 await writeFile(new URL('instruments.png',base),S.dialCanvas.toBuffer('image/png'));
@@ -31,7 +33,7 @@ car.traverse(o=>{
   if(!materials.has(m)){
     const {kind,color}=m.userData;
     materials.set(m,new T.MeshStandardMaterial({name:'Cabin • '+m.name,color,metalness:kind===2||kind===20?.88:0,
-       roughness:kind===2?.18:kind===17?.42:.58,side:T.DoubleSide}));
+       roughness:kind===2?.18:kind===17?.42:.58,transparent:m.transparent,opacity:m.transparent?.13:1,side:T.DoubleSide}));
   }
   o.material=materials.get(m);
   o.name='Cabin • '+m.name;

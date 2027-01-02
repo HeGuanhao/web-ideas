@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f1df">
+<title>REDLINE　破镜</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23ff3519'/%3E%3Cpath d='M1 31 11 9h7L8 31zm10 0L21 9h7L18 31zm10 0L31 9h7L28 31Z'/%3E%3C/svg%3E">
+<style>/*styles*/</style>
+</head>
+<body class="loading">
+<main id="reel" aria-label="破镜，滚轮推进或倒放，点击画面互动，空格播放或暂停">
+  <canvas id="screen" tabindex="0" role="application" aria-label="REDLINE 互动短片" aria-describedby="guide"></canvas>
+  <div id="cover" aria-hidden="true">
+    <img alt="" src="/*cover*/">
+    <div id="slate"><i></i><i></i><i></i></div>
+  </div>
+  <noscript><style>#cover img{display:block}#slate{display:none}</style></noscript>
+  <div class="controls" id="tools">
+    <button type="button" id="home" aria-label="从头重播"><svg viewBox="0 0 84 40"><path fill="currentColor" stroke="none" d="M1 35 14 5h14L15 35zm21 0L35 5h14L36 35zm21 0L56 5h14L57 35Z"/><path fill="#ff3416" stroke="none" d="M74 14c0 7 1 9 9 11-8 1-10 3-12 11 0-8-1-9-9-11 8-1 10-3 12-11Z"/></svg></button>
+  </div>
+  <div class="controls" id="transport">
+    <button type="button" id="play" aria-label="播放" aria-keyshortcuts="Space">
+      <svg viewBox="0 0 32 32"><path class="start" d="M8 4v24l20-12Z"/><path class="pause" d="M7 5h6.5v22H7zm11.5 0H25v22h-6.5Z"/><path class="again" d="m3 4 4 4A12 12 0 1 1 4 20h5a7.4 7.4 0 1 0 1.3-8.5l4.6 4.6H3Z"/></svg>
+    </button>
+    <div id="rail"><i></i><b></b><input id="seek" type="range" min="0" max="2800" step="1" value="0" aria-label="短片进度"></div>
+    <div id="mode">
+      <button type="button" id="free" aria-label="自由取景" aria-pressed="false" aria-keyshortcuts="V">
+        <svg viewBox="0 0 32 32" class="orb"><path d="m16 3 10 5.4v10.8L16 25 6 19.2V8.4L16 3Zm0 11L6 8.4M16 14l10-5.6M16 14v11"/><path d="M4.2 14.7C-5.4 26.8 35 25.2 28 14m-6 5.8 3.6 2.5-2.5 4.2"/></svg>
+        <svg viewBox="0 0 32 32" class="back"><path d="m6 6 20 20M6 26 26 6"/></svg>
+      </button>
+      <button type="button" id="expand" aria-label="全屏" aria-keyshortcuts="F">
+        <svg viewBox="0 0 32 32"><path class="enter" d="M5 12V5h7m8 0h7v7m0 8v7h-7m-8 0H5v-7"/><path class="exit" d="M5 12h7V5m8 0v7h7m0 8h-7v7m-8 0v-7H5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="guide" class="sr">滚动、滑动或拖动横条前后移动，点击画面触发互动。V 切换自由取景，鼠标拖动环视，滚轮缩放。Esc 退出取景。R 重播。</div>
+  <div id="notice" role="status" hidden></div>
+</main>
+<script type="application/json" id="lenses">/*lenses*/</script>
+<script type="application/octet-stream" id="geometry">/*geometry*/</script>
+<script type="text/plain" id="three-license">/*notice*/</script>
+<script>/*script*/</script></body></html>

@@ -45,7 +45,7 @@ root.traverse(o=>{
   if(!materials.has(m)){
     const {kind=2,color=0xb09e9e}=m.userData;
     materials.set(m,new T.MeshStandardMaterial({name:'Shell • '+m.name,color,
-      metalness:[2,20,22].includes(kind)?.88:0,roughness:kind===1?.13:.27,side:T.DoubleSide}));
+      metalness:[2,20,22].includes(kind)?.88:0,roughness:kind===1?.13:.27,transparent:m.transparent,opacity:m.transparent?.13:1,side:T.DoubleSide}));
   }
   o.material=materials.get(m);
   const k=(ids.get(m)||0)+1;
