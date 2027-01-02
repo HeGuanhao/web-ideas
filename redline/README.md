@@ -1,5 +1,11 @@
 # REDLINE · 破镜
 
+**[在线体验 · 免下载 HTML](https://heguanhao.github.io/web-ideas/redline/)**
+
+分享链接　https://heguanhao.github.io/web-ideas/redline/
+
+在线版使用 2.0 轻量模型。手机上滑推进、下滑倒回，电脑用滚轮。首次加载需要联网。若聊天软件内置浏览器不支持 WebGL 2，可从菜单选择用系统浏览器打开，或[直接看十二幅实机画面](https://heguanhao.github.io/web-ideas/redline/stills.jpg)。
+
 ## 下载 2.0
 
 | 成品 | 用法 |

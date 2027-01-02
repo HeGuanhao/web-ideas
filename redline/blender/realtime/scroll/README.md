@@ -1,6 +1,6 @@
 # REDLINE 2.0 · 第六版交互与桌面壁纸
 
-[高清单页](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v2.0.0/REDLINE.html) · [轻量单页](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v2.0.0/REDLINE-lite.html) · [Windows 壁纸](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v2.0.0/REDLINE-Wallpaper.zip) · [操作说明](../../../README.md) · [源工程](../../../masters/README.md)
+[在线体验](https://heguanhao.github.io/web-ideas/redline/) · [高清单页](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v2.0.0/REDLINE.html) · [轻量单页](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v2.0.0/REDLINE-lite.html) · [Windows 壁纸](https://github.com/HeGuanhao/web-ideas/releases/download/redline-v2.0.0/REDLINE-Wallpaper.zip) · [操作说明](../../../README.md) · [源工程](../../../masters/README.md)
 
 ![真实网页渲染](../../../art/scroll/Preview.jpg)
 
@@ -11,6 +11,12 @@
 - `drive.js` 用两段逆向运动学控制手、脚和肘膝。左手先接过方向盘，右手抓挡把，左脚踩离合，右脚跟随油门。换挡防尘套、踏板连杆、仪表指针与动作同向变化。按住仪表、挡杆或踏板可单独看行程。松开回到当前取景位置。
 - `breakage.mjs`、`glass.js` 和着色器用确定的裂纹分区、带厚度的碎片和撞击时画面生成碎屏。点击改变撞点。倒滚用同一位置还原。调试时可用 `?clay#t=6.04` 单看灰模。
 - `wallpaper.js` 用相同模型和灯光独立取景。没有滚动操作。浏览器预览与 Windows 宿主都支持十个预设。详见[操作说明](../../../wallpaper/guide-b2.txt)。
+
+## GitHub Pages
+
+线上入口为 https://heguanhao.github.io/web-ideas/redline/ 。发布分支为 `gh-pages`，来源目录为分支根目录。作品路径 `redline/` 直接返回 2.0 轻量版页面。根入口跳转时保留查询参数和镜头位置。
+
+在 `redline` 目录安装下列依赖后，用 `node blender/realtime/scroll/pages.cjs` 构建到 `dist/pages/`。也可将已下载的 `REDLINE-lite.html` 路径作为最后一个参数传入，脚本会先与定版 SHA-256 核对。发布时仅同步 `dist/pages/` 的内容（含 `.nojekyll`）到发布分支。分享封面和 WebGL 不可用时的实机画面独立存放，正常打开互动页无需另行获取它们。更新主分支源码不会自动发布。
 
 ## 从仓库构建
 
