@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>REDLINE 02 · 车手头部灰模</title>
+  <style>/* @css */</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="m9 5 3-3 3 3m4 4 3 3-3 3m-4 4-3 3-3-3m-4-4-3-3 3-3M12 2v20M2 12h20"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M19.5 8.2c2 1.1 3 2.2 3 3.8 0 3.1-4.7 5.5-10.5 5.5S1.5 15.1 1.5 12c0-2.9 4.3-5.4 10-5.5h3.8m-3.3-3 3.6 3-3.6 3"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24"><path d="M10 5H4v14h6m4 0h6V5h-6M12 2v20"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.25 9a2.8 2.8 0 0 1 5.5.2c0 2-2.75 2-2.75 4m0 3h.01"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+</svg>
+<main id="app">
+  <header>
+    <div class="brand"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M0 28 15 4h7L7 28Zm11 0L26 4h16q7 0 4 6l-5 7q-1 2-5 2l2 9h-9l-2-11h4q3 0 4-2l3-4H30L19 28Z"/></svg><b>REDLINE</b><i>02</i></div>
+    <button title="使用说明 (?)" aria-label="使用说明" id="help"><svg><use href="#i-help"/></svg></button>
+  </header>
+  <section id="stage" aria-label="查看渲染图">
+    <div id="board" tabindex="0">
+      <img id="frame" draggable="false" alt="车手头部灰模">
+    </div>
+    <button id="prev" class="side" title="上一张 (←)" aria-label="上一张"><svg><use href="#i-right"/></svg></button>
+    <button id="next" class="side" title="下一张 (→)" aria-label="下一张"><svg><use href="#i-right"/></svg></button>
+    <div id="bar">
+      <div id="readout"><span id="shot"></span><span id="angle"></span></div>
+      <div class="actions">
+        <button id="switch" hidden><svg><use href="#i-switch"/></svg><span></span></button>
+        <div class="scale">
+          <button id="out" aria-label="缩小" title="缩小 (-)"><svg><use href="#i-minus"/></svg></button>
+          <button id="reset" aria-label="适合画面" title="适合画面 (0)">100%</button>
+          <button id="in" aria-label="放大" title="放大 (+)"><svg><use href="#i-plus"/></svg></button>
+        </div>
+        <button id="download" title="保存当前预览图" aria-label="保存当前预览图"><svg><use href="#i-save"/></svg></button>
+        <button id="full" title="进入全屏 (F)" aria-label="进入全屏"><svg><use href="#i-max"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div class="title"><span class="eyebrow">CHARACTER STUDY <b>/</b> 02</span><h1>车手头部灰模</h1></div>
+    <nav id="modes" aria-label="查看模式">
+      <button id="gallery" aria-pressed="true"><svg><use href="#i-grid"/></svg>静帧</button>
+      <button id="orbit" aria-pressed="false"><svg><use href="#i-orbit"/></svg>360° 环视</button>
+    </nav>
+    <section id="still">
+      <nav id="groups" aria-label="类别"></nav>
+      <div id="film" aria-label="缩略图"></div>
+    </section>
+    <section id="turn" hidden>
+      <div class="rotation">
+        <div id="degree">0°</div>
+        <button id="play"><svg><use href="#i-play"/></svg><span>自动旋转</span></button>
+      </div>
+      <input type="range" id="yaw" aria-label="环视角度" aria-valuetext="0 度" min="0" max="71" value="0">
+      <div id="landmarks">
+        <button data-yaw="0">正面</button>
+        <button data-yaw="18">左侧</button>
+        <button data-yaw="36">背面</button>
+        <button data-yaw="54">右侧</button>
+      </div>
+      <p>左右拖动，每格 5°。滚轮放大后可拖动查看细节。</p>
+    </section>
+    <footer><strong id="count"></strong><span id="note"></span></footer>
+  </aside>
+</main>
+<dialog id="guide">
+  <div><h2>查看方式</h2><button id="close" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+  <dl>
+    <dt>切换画面</dt><dd>点缩略图，左右滑动，或按 ← →。</dd>
+    <dt>放大检查</dt><dd>滚轮或双指缩放，拖动平移。双击在放大和适合画面之间切换，按 0 复位。</dd>
+    <dt>同机位对照</dt><dd>在眉眼或转面中，用画面下方的切换键查看眉毛或镜框的变化。可按 B 切换。</dd>
+    <dt>360° 环视</dt><dd>按 R 切换。支持左右拖动和空格播放。放大时用角度滑条旋转。</dd>
+    <dt>专注查看</dt><dd>按 F 进入或退出全屏，Esc 退出。按数字键 1 至 6 选择类别。</dd>
+  </dl>
+  <p>REDLINE 02 · Blender Cycles 实际试渲。环视由 72 个固定机位构成。原稿栏展示独立的设计参考。下载键保存当前 WebP 预览，高清 PNG 在原图包内。</p>
+</dialog>
+<script id="media" type="application/json">__MEDIA__</script>
+<script>/* @app */</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+{
+  "filename": "roadster-v2.blend",
+  "bytes": 17156878,
+  "sha256": "760ad93b1e78595de879363c11609b488037aa615f4f04371359e4ddb20b1ea6",
+  "application": "5.3.1",
+  "frame": 131,
+  "pose": null,
+  "orbitalAngles": [
+    30,
+    90,
+    150,
+    210,
+    270,
+    330
+  ],
+  "objects": 809,
+  "meshObjects": 741,
+  "images": [
+    "Nappa   /   arm",
+    "instruments.png",
+    "registration.png"
+  ],
+  "meshTransforms": "d478ed75abc470adfe122e663f41aa4b342ddaeae4d569f4567de37f22d54d7d",
+  "wheels": 4,
+  "status": "component",
+  "source": "../blender/roadster-v2.blend",
+  "shots": [
+    {
+      "name": "Orbit 030",
+      "source": "roadster-v2.blend",
+      "sha256": "760ad93b1e78595de879363c11609b488037aa615f4f04371359e4ddb20b1ea6",
+      "frame": 131,
+      "pose": null,
+      "geometry": "d478ed75abc470adfe122e663f41aa4b342ddaeae4d569f4567de37f22d54d7d",
+      "station": 30.0,
+      "width": 2016,
+      "height": 1066,
+      "samples": 28,
+      "subdivision": 1,
+      "lens": 71.69999694824219,
+      "location": [
+        -4.997725009918213,
+        8.91891098022461,
+        3.4038703441619873
+      ],
+      "seconds": 21.884,
+      "fileSha256": "0cd3f47dae5345c23197d009d6ab281372ef4a88d3a74e3ab4649be39959fe6b",
+      "file": "previews/car-030.png"
+    },
+    {
+      "name": "Orbit 090",
+      "source": "roadster-v2.blend",
+      "sha256": "760ad93b1e78595de879363c11609b488037aa615f4f04371359e4ddb20b1ea6",
+      "frame": 131,
+      "pose": null,
+      "geometry": "d478ed75abc470adfe122e663f41aa4b342ddaeae4d569f4567de37f22d54d7d",
+      "station": 90.0,
+      "width": 2016,
+      "height": 1066,
+      "samples": 28,
+      "subdivision": 1,
+      "lens": 71.69999694824219,
+      "location": [
+        -10.101449966430664,
+        0.07900000363588333,
+        3.4038703441619873
+      ],
+      "seconds": 12.141,
+      "fileSha256": "c37b87db0d05fff187d60aac995ff826c16e4cdb821459337fb07a7786547bd3",
+      "file": "previews/car-090.png"
+    },
+    {
+      "name": "Orbit 150",
+      "source": "roadster-v2.blend",
+      "sha256": "760ad93b1e78595de879363c11609b488037aa615f4f04371359e4ddb20b1ea6",
+      "frame": 131,
+      "pose": null,
+      "geometry": "d478ed75abc470adfe122e663f41aa4b342ddaeae4d569f4567de37f22d54d7d",
+      "station": 150.0,
+      "width": 2016,
+      "height": 1066,
+      "samples": 28,
+      "subdivision": 1,
+      "lens": 71.69999694824219,
+      "location": [
+        -4.997725009918213,
+        -8.760910034179688,
+        3.4038703441619873
+      ],
+      "seconds": 14.781,
+      "fileSha256": "ac25056b91ac35f4a8510999530798d7a634eea9249ece12ae352e75fdd7aaa3",
+      "file": "previews/car-150.png"
+    },
+    {
+      "name": "Orbit 210",
+      "source": "roadster-v2.blend",
+      "sha256": "760ad93b1e78595de879363c11609b488037aa615f4f04371359e4ddb20b1ea6",
+      "frame": 131,
+      "pose": null,
+      "geometry": "d478ed75abc470adfe122e663f41aa4b342ddaeae4d569f4567de37f22d54d7d",
+      "station": 210.0,
+      "width": 2016,
+      "height": 1066,
+      "samples": 28,
+      "subdivision": 1,
+      "lens": 71.69999694824219,
+      "location": [
+        5.2097249031066895,
+        -8.760910034179688,
+        3.4038703441619873
+      ],
+      "seconds": 14.17,
+      "fileSha256": "be23a8d5ba2d92d4b7a653c4b7999decf5999289a1f4e93f84570c5870b1de1d",
+      "file": "previews/car-210.png"
+    },
+    {
+      "name": "Orbit 270",
+      "source": "roadster-v2.blend",
+      "sha256": "760ad93b1e78595de879363c11609b488037aa615f4f04371359e4ddb20b1ea6",
+      "frame": 131,
+      "pose": null,
+      "geometry": "d478ed75abc470adfe122e663f41aa4b342ddaeae4d569f4567de37f22d54d7d",
+      "station": 270.0,
+      "width": 2016,
+      "height": 1066,
+      "samples": 28,
+      "subdivision": 1,
+      "lens": 71.69999694824219,
+      "location": [
+        10.31344985961914,
+        0.07900000363588333,
+        3.4038703441619873
+      ],
+      "seconds": 13.697,
+      "fileSha256": "909983ce5e1cf9f3ce8df1c6841840e228fcd947d5d7aa8f8d8ddbd98f9db7c3",
+      "file": "previews/car-270.png"
+    },
+    {
+      "name": "Orbit 330",
+      "source": "roadster-v2.blend",
+      "sha256": "760ad93b1e78595de879363c11609b488037aa615f4f04371359e4ddb20b1ea6",
+      "frame": 131,
+      "pose": null,
+      "geometry": "d478ed75abc470adfe122e663f41aa4b342ddaeae4d569f4567de37f22d54d7d",
+      "station": 330.0,
+      "width": 2016,
+      "height": 1066,
+      "samples": 28,
+      "subdivision": 1,
+      "lens": 71.69999694824219,
+      "location": [
+        5.2097249031066895,
+        8.91891098022461,
+        3.4038703441619873
+      ],
+      "seconds": 14.912,
+      "fileSha256": "52ab076b5eb159f84b200717792abfb6ddeaa919bd6c5407ec07cdd8f779411d",
+      "file": "previews/car-330.png"
+    },
+    {
+      "name": "Controls",
+      "source": "roadster-v2.blend",
+      "sha256": "760ad93b1e78595de879363c11609b488037aa615f4f04371359e4ddb20b1ea6",
+      "frame": 131,
+      "pose": null,
+      "geometry": "d478ed75abc470adfe122e663f41aa4b342ddaeae4d569f4567de37f22d54d7d",
+      "station": 203.0,
+      "width": 2016,
+      "height": 1200,
+      "samples": 28,
+      "subdivision": 1,
+      "lens": 42.0,
+      "location": [
+        0.3644982576370239,
+        -0.8364290595054626,
+        1.628077745437622
+      ],
+      "seconds": 13.31,
+      "fileSha256": "c785cf34b927ac1472f40e7dc0b2c2a2ddc222119af8033baed2e61121586f64",
+      "file": "previews/controls.png"
+    },
+    {
+      "name": "Cabinet",
+      "source": "roadster-v2.blend",
+      "sha256": "760ad93b1e78595de879363c11609b488037aa615f4f04371359e4ddb20b1ea6",
+      "frame": 131,
+      "pose": null,
+      "geometry": "d478ed75abc470adfe122e663f41aa4b342ddaeae4d569f4567de37f22d54d7d",
+      "station": 239.0,
+      "width": 2016,
+      "height": 1200,
+      "samples": 28,
+      "subdivision": 1,
+      "lens": 42.0,
+      "location": [
+        0.9614769220352173,
+        -0.6316189765930176,
+        1.592655897140503
+      ],
+      "seconds": 17.513,
+      "fileSha256": "6aa56b7443541ef0cc81cde2568dccbe4a91bb21ecce2f03d2ee51c63c058799",
+      "file": "previews/cabinet.png"
+    }
+  ],
+  "proof": "previews/car-six.png",
+  "proofSha256": "8eec4efb8959263472a6e93692a20bd05c319602be97a6ccee5a29cb247493af",
+  "parent": "ba662b882acfad84e6597875f4970b3ab794565a50bbbe19b4be26e51d038fd7"
+}

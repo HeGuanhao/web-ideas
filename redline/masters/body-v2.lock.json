@@ -1,0 +1,22 @@
+{
+  "id": "BODY-V2-B",
+  "title": "穿衣全身灰模 B",
+  "status": "approved",
+  "approved": "2027-01-01",
+  "application": "Blender 5.3.1",
+  "source": "../blender/driver-v2-standing-b-hands.blend",
+  "sha256": "67ef4ba540bbaed67c62052d49c29dd9891593423dedc829c7c48f5bf7bff514",
+  "proof": "previews/body-three.png",
+  "proofSha256": "ede57b1af6c6dbe54082748f3a5362133456a877d81cc3bf491ce2202a73b627",
+  "cameras": ["line0", "line90", "line180"],
+  "widthPerView": 782,
+  "samples": 25,
+  "detail": "previews/hands.png",
+  "detailSha256": "0467dbfec30025b401495554ceb1d7b99180d094651be3eb0da4a4c4f2dc1991",
+  "detailCameras": ["glove67", "glove6", "glove124"],
+  "detailWidth": 1024,
+  "references": [
+    "../art/driver-v2/REDLINE-V2-Body-Turnaround.png",
+    "../art/driver-v2/REDLINE-V2-Head-Turnaround.png"
+  ]
+}

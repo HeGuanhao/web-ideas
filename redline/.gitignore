@@ -14,3 +14,10 @@ __pycache__/
 blendcache_*/
 .DS_Store
 Thumbs.db
+
+# Authoring masters are distributed through GitHub Releases. Keep their
+# public verification data, binding scripts and portable versions in Git.
+/blender/driver-head-v2*.blend
+/blender/driver-v2*.blend
+/blender/roadster-v2.blend
+/blender.crash.txt

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>REDLINE · 人车高模审阅</title>
+<style>
+:root{--white:#faf5f1;--sand:#bfb2b0;--rule:#fff2;--red:#f44a4c;background:#100b0d;color:var(--white);font:14px/1.45 "Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body,h1,p{margin:0}a,button{color:inherit;font:inherit}a{text-decoration:none}button{border:none;background:none;cursor:pointer}
+button,a{touch-action:manipulation}button:hover,a:hover{color:#fff}button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+body{min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto auto;--pad:clamp(14px,3.5vw,68px);background:linear-gradient(164deg,#1c1013,#0a090a 62%)}
+header,footer,.info{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:0 var(--pad)}
+header{padding-block:18px;border-bottom:1px solid var(--rule)}
+.brand,.mark,.links,#tabs,.tools,.label{display:flex;align-items:center;gap:16px}
+.brand{font:bold italic 19px/1.1 Arial,sans-serif;letter-spacing:-.7px;gap:11px}
+.mark{gap:3px;transform:skew(-20deg);margin:0 3px}
+.mark i{height:20px;width:6px;background:var(--red)}
+#tabs{gap:5px}
+#tabs button,.tools button,.links a{white-space:nowrap;font-size:13px;font-weight:500;padding:8px 14px;color:var(--sand);border-radius:99px;transition:.18s}
+#tabs button:hover,.tools button:hover,.links a:hover{background:#fff1;color:white}
+#tabs button[aria-pressed=true]{background:#f6f1ed;color:#180c10}
+#model{border:1px solid #fff4;border-radius:99px;padding:8px 16px;font-size:13px;white-space:nowrap}
+#model:hover{background:#fff1}
+main{position:relative;min-height:300px;isolation:isolate;background:#0d090a}
+#view{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;user-select:none;cursor:grab}
+#view:active{cursor:grabbing}#shot{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+.overlay{pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 60px #10060924}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);border:1px solid #ffffff45;background:#160f11a0;border-radius:50%;width:42px;height:42px;line-height:0;backdrop-filter:blur(10px)}
+.arrow:hover{background:#321216cc}#prev{left:1.6vw}#next{right:1.6vw}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linejoin:round}
+.info{border-top:1px solid var(--rule);padding-block:14px;flex-wrap:wrap}
+h1{font-weight:600;letter-spacing:.015em;font-size:19px}
+.count,.meta{font:12px/1.25 Consolas,monospace;letter-spacing:.09em;color:#d4c1bd}
+.count{color:#ff696b;border-right:1px solid var(--rule);padding-right:16px}
+.meta{font-size:11px}.tools,.links{gap:3px}
+.tools a{border-left:1px solid var(--rule);padding-left:18px;margin-left:6px;font-size:13px}
+.tools button[aria-pressed=true]{color:#fff;background:#432125}
+footer{padding-bottom:19px;flex-wrap:wrap}
+#strip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;width:100%;max-width:1550px;margin:0 auto}
+#strip button{position:relative;display:block;overflow:hidden;border-radius:7px;padding:0;border:1px solid #ffffff26;aspect-ratio:2.1;background:#160f11;opacity:.71;transition:.18s}
+#strip button[aria-current=true],#strip button:hover{opacity:1}
+#strip button[aria-current=true]{border-color:#fa7c76;box-shadow:0 0 0 1px #f55a54}
+#strip img{width:100%;height:100%;object-fit:cover}
+#strip span{position:absolute;bottom:5px;left:6px;padding:3px 6px;font:11px/1 Consolas,"Microsoft YaHei",sans-serif;color:white;background:#10070a95;border-radius:4px}
+.hint{margin-inline:auto;font-size:12px;color:#b19f9e;letter-spacing:.04em}
+#view.zoom{touch-action:none;cursor:move}#view.zoom #shot{transform:scale(2.35)}
+small{font-size:11px;color:#ab9798}
+@media(min-width:1500px){#strip button{max-height:125px;width:100%}}
+@media(max-width:940px){header{flex-wrap:wrap;gap:12px;padding-block:11px}#tabs{order:3;flex:1 0 100%;justify-content:center}#tabs button{padding:7px 10px}.meta{display:none}.arrow{width:32px;height:32px;padding:0}#strip{gap:6px}h1{font-size:16px}.tools button{padding:6px 10px}.info{gap:8px}}
+@media(max-width:640px){header{padding-block:13px 9px;gap:10px}.brand{font-size:17px}#model{font-size:12px;padding:6px 12px}#tabs{justify-content:space-between;gap:0}#tabs button{padding:7px 9px;font-size:12px}#strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.info{padding-block:11px;justify-content:center;gap:6px}.label{flex:1 0 100%;justify-content:center}.tools a,.tools button{font-size:12px}main{min-height:36vh}.arrow{top:auto;bottom:4%;transform:none}#prev{left:15px}#next{right:15px}.hint{font-size:11px;text-align:center}footer{gap:10px;padding-bottom:14px}#strip span{font-size:10px}#strip button{aspect-ratio:1.77}}
+@media(max-height:590px) and (orientation:landscape){#strip,.hint{display:none}header{padding-block:7px;flex-wrap:nowrap}#tabs{order:0;flex:auto}#model{padding:4px 7px}.info{padding-block:6px}footer{display:none}main{min-height:190px}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="#orbit"><span class="mark"><i></i><i></i><i></i></span>REDLINE</a>
+<nav id="tabs" aria-label="审阅对象"></nav>
+<a id="model" download>Blender 工程 ↓</a>
+</header>
+<main>
+<div id="view"><img alt="" id="shot" draggable="false"><div class="overlay"></div></div>
+<button type="button" class="arrow" id="prev" aria-label="上一机位"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<button type="button" class="arrow" id="next" aria-label="下一机位"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</main>
+<section class="info">
+<div class="label" aria-live="polite"><strong id="num" class="count"></strong><h1></h1><span class="meta" id="meta"></span></div>
+<div class="tools"><button id="play">轮播</button><button id="zoom">放大</button><button id="full">全屏</button><a target="_blank" rel="noopener" id="sheet">总览</a><a target="_blank" rel="noopener" id="original">原图 ↗</a></div>
+</section>
+<footer>
+<div id="strip" aria-label="切换机位"></div>
+<p class="hint" id="help"></p>
+</footer>
+<script src="gallery.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REDLINE · B2 肩袖和手套</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;font:14px "Microsoft YaHei",sans-serif;background:#131315;color:#fbf7f2}body{margin:0;min-height:100dvh;display:flex;flex-direction:column}a,button{font:inherit;color:inherit;cursor:pointer;text-decoration:none}header,footer,nav,.switch{display:flex;align-items:center}header,footer{padding:16px 3.4vw;gap:16px;flex-wrap:wrap;justify-content:space-between}header{border-bottom:1px solid #333337}strong{font:italic 900 18px Arial;letter-spacing:-.9px}strong i{color:#fa3444;letter-spacing:-1px;margin-right:10px}a{color:#d1c8c8}a:hover{color:white}nav,.switch{gap:5px;justify-content:center;flex-wrap:wrap}button{border:0;background:transparent;padding:8px 13px;border-radius:20px;color:#bbb;font-size:13px}button:hover{color:white;background:#2d2b30}button[aria-pressed=true]{color:#201e1f;background:#faf5f2}main{display:grid;place-items:center;flex:1;position:relative;background:#201d1f;min-height:46vh}#frame{position:absolute;overflow:hidden;user-select:none;touch-action:none;--line:50%}img{height:100%;width:100%;position:absolute;inset:0;pointer-events:none}#first{clip-path:inset(0 calc(100% - var(--line)) 0 0)}#edge{position:absolute;left:var(--line);height:100%;border-left:1px solid white;filter:drop-shadow(0 0 4px #111)}#edge:after{content:'‹  ›';position:absolute;top:50%;left:0;transform:translate(-50%,-50%);background:white;color:#151516;padding:7px;border-radius:100%;font:bold 18px/16px Arial;white-space:pre}#range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;appearance:none}#range::-webkit-slider-thumb{appearance:none;width:2px;height:100%}#range::-moz-range-thumb{width:1px;height:100%}#frame:focus-within{outline:1px solid #f75554}footer{border-top:1px solid #393535}#desc{max-width:645px;line-height:1.8;color:#c8bfc1;font-size:13px;margin:4px 0 0}h1{font-size:18px;margin:0}.red{font-size:12px;color:#fa6265;letter-spacing:.08em;margin-right:12px}#open{border-bottom:1px solid #9b8c8c;padding-bottom:3px}#hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#121114ce;padding:6px 12px;white-space:nowrap;border-radius:5px;font-size:12px;pointer-events:none}button[hidden],#hint[hidden]{display:none}
+@media(max-width:900px){header{gap:9px}nav{order:3;width:100%}button{font-size:12px;padding:7px 8px}header,footer{padding:12px 4vw;gap:8px}footer>div:first-child{width:100%}#hint{top:4px}main{min-height:42dvh}#desc{font-size:12px}}
+#zoom{border:1px solid #474349;color:#f2ebeb}
+#zoom[aria-pressed=true]{background:#604448}
+#frame img{transform-origin:var(--point,50% 50%)}
+#frame.zoomed img{transform:scale(1.9)}
+#frame.zoomed #first{clip-path:inset(0 calc(100% - var(--clip)) 0 0)}
+#frame.zoomed{cursor:crosshair}
+#views button{padding-inline:10px}
+@media(max-width:1160px){nav{order:3;width:100%}header{gap:10px}}
+@media(max-width:600px){#views{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#views button{padding:8px 4px}#views button:not([aria-pressed=true]){background:#201f21}h1{font-size:16px}#open{font-size:12px}.switch{gap:1px}#zoom{padding:6px 8px}main{flex:0 0 clamp(230px,76vw,435px);min-height:0}body{justify-content:center}footer{row-gap:14px}}
+@media(max-width:359px){#zoom{display:none}}
+@media(max-height:460px) and (orientation:landscape){header{padding-block:5px}footer{padding-block:5px}h1{font-size:14px}footer>div:first-child{width:auto}#desc{display:none}#views{flex-wrap:nowrap}#views button{font-size:11px;padding:5px}}
+</style>
+<header><strong><i>///</i>REDLINE</strong><nav id="views" aria-label="取景"></nav><a href="index.html">初版 B 环看 ↗</a></header>
+<main><div id="frame"><img id="latest" alt="修改后"><img id="first" alt="修改前" hidden><div id="edge" hidden></div><input type="range" id="range" min="0" max="100" value="50" aria-label="拖动查看同角度修改前后" hidden></div><div id="hint" hidden>左侧为修改前　·　右侧为 B2</div></main>
+<footer><div><h1><span class="red">B2　/　F049</span><span id="name"></span></h1><p id="desc"></p></div><div class="switch"><button data-state="old">修改前</button><button data-state="both">拖动对照</button><button data-state="new">修改后</button></div><button type="button" id="zoom" aria-pressed="false">放大</button><a id="open" target="_blank" rel="noopener">查看原图 ↗</a></footer>
+<script src="refit-data.js"></script>
+<script>
+const $=k=>document.getElementById(k), keys=Object.keys(REFIT), states=[...document.querySelectorAll('[data-state]')]
+let key=keys[0],state='new',scale=1,ox=.5,oy=.5
+function magnify(){
+ const frame=$('frame')
+ frame.classList.toggle('zoomed',scale>1)
+ frame.style.setProperty('--point',(100*ox)+'% '+(100*oy)+'%')
+ const clip=state==='both'?((Number($('range').value)+100*ox*(scale-1))/scale):100
+ frame.style.setProperty('--clip',clip+'%')
+ $('zoom').textContent=scale>1?'复位':'放大'
+ $('zoom').setAttribute('aria-pressed',String(scale>1))
+}
+function toggle(){
+ scale=scale>1?1:1.9;magnify()
+}
+$('zoom').onclick=toggle
+$('frame').ondblclick=toggle
+$('frame').onpointermove=e=>{
+ if(state==='both'||e.pointerType==='touch'&&scale===1)return
+ const r=$('frame').getBoundingClientRect()
+ ox=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))
+ oy=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))
+ if(scale>1)magnify()
+}
+function fit(){
+ const f=$('frame'),m=f.parentNode,t=REFIT[key]
+ const scale=Math.min(m.clientWidth/t.w,m.clientHeight/t.h)
+ f.style.width=t.w*scale+'px'
+ f.style.height=t.h*scale+'px'
+}
+function change(next){
+ const t=REFIT[key]
+ state=t.before?next:'new'
+ for(const b of states){b.hidden=!t.before;b.setAttribute('aria-pressed',String(b.dataset.state===state))}
+ $('first').hidden=state==='new'
+ $('edge').hidden=$('hint').hidden=$('range').hidden=state!=='both'
+ $('frame').style.setProperty('--line',(state==='both'?$('range').value:100)+'%')
+ $('open').href=state==='old'?t.before:t.img
+ magnify()
+}
+function select(k){
+ const t=REFIT[k];key=k;scale=1;ox=.5;oy=.5
+ for(const b of $('views').children)b.setAttribute('aria-pressed',String(b.dataset.shot===k))
+ $('latest').src=t.img
+ if(t.before)$('first').src=t.before
+ $('name').textContent=t.title;$('desc').textContent=t.note
+ fit();change(state)
+}
+for(const k of keys){const b=document.createElement('button');b.dataset.shot=k;b.textContent=REFIT[k].label;b.onclick=()=>select(k);$('views').append(b)}
+for(const b of states)b.onclick=()=>change(b.dataset.state)
+$('range').oninput=()=>change('both')
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const d=({ArrowRight:1,ArrowLeft:-1})[e.key];if(d)select(keys[(keys.indexOf(key)+d+keys.length)%keys.length])})
+new ResizeObserver(fit).observe(document.querySelector('main'))
+select(keys.includes(location.hash.slice(1))?location.hash.slice(1):keys[0])
+</script></html>

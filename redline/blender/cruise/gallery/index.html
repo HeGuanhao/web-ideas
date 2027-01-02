@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111113">
+<title>REDLINE　B · 驾驶坐姿</title>
+<link rel="stylesheet" href="viewer.css">
+<script src="proof.js" defer></script>
+<script src="mark.js" defer></script>
+<script src="viewer.js" defer></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="frame" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+ <symbol id="pose" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 6v8l-6 7m6-7 6 7M3 8l9 2 9-2"/></symbol>
+ <symbol id="file" viewBox="0 0 24 24"><path d="M13 4h7v7M20 4 9 15m0-10H4v15h15v-5"/></symbol>
+ <symbol id="reset" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 .6 7M4 3v6h6"/></symbol>
+ <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="lens" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="3.6"/></symbol>
+ <symbol id="playicon" viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></symbol>
+ <symbol id="pauseicon" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+</svg>
+<header>
+ <div class="identity"><span class="wordmark" lang="en"><i></i>REDLINE</span><span class="headtitle">驾驶坐姿</span></div>
+ <nav id="modes" aria-label="浏览方式">
+  <button data-mode="shots" aria-pressed="true">定帧</button>
+  <button data-mode="orbit">360° 环看</button>
+  <button data-mode="compare">原稿对照</button>
+  <button id="test" aria-haspopup="dialog" hidden>回落测试</button>
+ </nav>
+ <div class="tools">
+  <button id="mark" aria-pressed="false" title="在渲染图上框选要调整的位置"><svg viewBox="0 0 24 24"><path d="M10 5H4v14h14v-6M9 14l1-4L18 2l4 4-8 8-5 1Z"/></svg>标注</button>
+  <button id="bones" aria-pressed="false" title="查看真实骨架投影 (B)"><svg><use href="#pose"/></svg>骨架</button>
+  <button id="full" class="icon" title="全屏查看 (F)" aria-label="全屏查看"><svg><use href="#frame"/></svg></button>
+ </div>
+</header>
+<main>
+ <section class="viewer">
+  <div class="canvas" id="stage" tabindex="0" aria-label="坐姿校样，按方向键换角度，滚轮缩放">
+    <div class="pane" id="original" hidden>
+      <div class="layer"><img id="reference" alt="参考效果图" draggable="false"></div>
+      <div class="flag" id="versions" role="group" aria-label="对照来源">
+       <button data-source="concept" aria-pressed="true">参考效果图</button>
+       <button data-source="before">调整前</button>
+      </div>
+    </div>
+    <div class="pane" id="render">
+      <div class="layer" id="plane">
+       <img id="picture" draggable="false" alt="驾驶坐姿">
+       <svg id="rig" aria-label="Blender 骨架投影" hidden></svg>
+       <svg id="marks" aria-label="修改位置" hidden></svg>
+      </div>
+      <span class="flag" id="after" hidden>Blender 渲染</span>
+    </div>
+    <div id="markbar" hidden>
+      <span id="paintStatus" role="status">在渲染图上拖出红框</span>
+      <button id="undoMark" disabled>撤销</button>
+      <button id="copyMark" disabled>复制位置</button>
+      <button id="finishMark">完成</button>
+      <textarea id="markFallback" readonly aria-label="标注记录，可手动复制" hidden></textarea>
+    </div>
+    <p id="failed" role="status" hidden>未能打开图片。请解压完整的查看器文件夹后重试。</p>
+  </div>
+  <div class="transport">
+   <div class="steppers">
+    <button class="icon" id="prevBtn" aria-label="上一角度" title="上一角度 (←)"><svg><use href="#prev"/></svg></button>
+    <span id="position">01 / 17</span>
+    <button class="icon" id="nextBtn" aria-label="下一角度" title="下一角度 (→)"><svg><use href="#next"/></svg></button>
+   </div>
+   <div id="scrub" hidden>
+    <button class="icon" aria-label="自动环看" id="play" title="自动环看"><svg><use href="#playicon"/></svg></button>
+    <input type="range" id="angle" min="0" step="1" aria-label="环看角度">
+   </div>
+   <span class="help" id="hint">拖动环看　·　滚轮缩放</span>
+   <div class="zoom">
+    <button id="minus" class="icon math" aria-label="缩小">−</button>
+    <button id="ratio" title="复位缩放">100%</button>
+    <button id="plus" class="icon math" aria-label="放大">+</button>
+    <button id="home" class="icon" aria-label="重置视图" title="重置视图 (0)"><svg><use href="#reset"/></svg></button>
+    <a id="open" class="icon" aria-label="打开原图" target="_blank" rel="noopener" title="打开原图"><svg><use href="#file"/></svg></a>
+   </div>
+  </div>
+ </section>
+ <aside>
+   <div class="top">
+    <div class="edition"><span id="take">POSE B</span><span id="frameId">F 049</span></div>
+    <h1 id="title" aria-live="polite">车门侧全身</h1>
+    <p id="desc"></p>
+    <a id="refit" href="refit.html" hidden>查看 B2 肩袖与手套对照　↗</a>
+    <div id="look" role="group" aria-label="外观">
+     <button data-look="color" aria-pressed="true">材质</button><button data-look="clay">灰模</button>
+    </div>
+   </div>
+   <div id="angles">
+    <div class="sub"><h2 id="menuName">相机</h2><span id="total"></span></div>
+    <div id="grid"></div>
+   </div>
+   <div id="note" hidden>
+    <div id="overlayModes" role="group" aria-label="骨架查看方式">
+      <button data-overlay="rig" aria-pressed="true">关节</button>
+      <button data-overlay="size">头身比例</button>
+    </div>
+    <div class="sub"><h2 id="metricsTitle">骨段长度</h2><span>模型实长</span></div>
+    <dl id="metrics"></dl>
+    <p id="evidence"></p>
+   </div>
+ </aside>
+</main>
+<dialog id="motion" aria-labelledby="testTitle">
+ <div class="motionBar">
+  <h2 id="testTitle">手腕与脚跟回落</h2>
+  <button class="icon math" id="closeTest" aria-label="关闭回放" autofocus>×</button>
+ </div>
+ <video id="release" muted playsinline controls loop preload="none" aria-label="左侧为左腕，右侧为两只脚，四分之一速同步回放"></video>
+ <div class="readout">
+  <div><span>左腕</span><output id="wristTravel"></output></div>
+  <div><span>左脚</span><output id="footL"></output></div>
+  <div><span>右脚</span><output id="footR"></output></div>
+ </div>
+ <p>两台相机同步拍摄第 61 到 76 帧，以四分之一速度回放。数值为各控制点沿回落方向离静止位置的距离。右手保持握盘，躯干固定。</p>
+</dialog>
+</body>
+</html>

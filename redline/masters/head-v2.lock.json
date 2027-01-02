@@ -1,0 +1,20 @@
+{
+  "id": "HEAD-V2",
+  "title": "头部灰模",
+  "status": "approved",
+  "approved": "2027-01-01",
+  "application": "Blender 5.3.1",
+  "source": "../blender/driver-head-v2-athlete.blend",
+  "sha256": "3b7b3369a85441ad8b2a22cf5a1285ee442c8dc5902da8566b2058ebef6e7ce5",
+  "proof": "previews/head-three.png",
+  "proofSha256": "837f48f3cca601229a05d5baf46f5dcde9a68a79129dde0a7076756c1c57ca74",
+  "cameras": ["0", "90", "180"],
+  "samples": 26,
+  "widthPerView": 1056,
+  "references": [
+    "../art/driver-v2/REDLINE-V2-Head-Turnaround.png",
+    "../art/driver-v2/REDLINE-V2-Window.png",
+    "../art/driver-v2/REDLINE-V2-AtWheel.png",
+    "../art/driver-v2/REDLINE-V2-Body-Turnaround.png"
+  ]
+}

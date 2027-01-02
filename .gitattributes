@@ -13,3 +13,10 @@ redline/models/driver-web.js -diff linguist-generated=true
 redline/textures/maps.js -diff linguist-generated=true
 redline/wallpaper/thumbnails.js -diff linguist-generated=true
 redline/models/breeze.js -diff linguist-generated=true
+
+# Source data and validated self-contained carriers
+*.r6 binary
+*.npz binary
+redline/models/b2/*.html -diff linguist-generated=true
+redline/art/storyboard/*.html -diff linguist-generated=true
+redline/art/cut/*.html -diff linguist-generated=true

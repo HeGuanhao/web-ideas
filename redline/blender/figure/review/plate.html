@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>REDLINE · 车手 B · 站姿灰模</title>
+  <style>/* style */</style>
+</head>
+<body>
+<header>
+  <div class="signature"><!-- logo --><i></i><div><b id="subject">车手 B</b><span id="category">V2 &nbsp; / &nbsp; 站姿灰模</span></div></div>
+  <nav id="groups" aria-label="图组"></nav>
+  <div class="tools">
+    <button id="guide" title="操作说明（?）" aria-label="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 0 1 5.4 0c0 2.5-2.7 2.5-2.7 4.55M12 16.3v.4"/></svg></button>
+    <button id="fs" title="全屏（F）" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+  </div>
+</header>
+<main id="stage" tabindex="0" aria-label="Blender 渲染图，滚轮缩放，拖动平移">
+  <div id="board"></div>
+  <div id="split" hidden role="slider" tabindex="0" aria-label="对照分界线" aria-valuemin="0" aria-valuemax="100">
+    <span><svg viewBox="0 0 30 24"><path d="M10 7l-5 5 5 5m10-10 5 5-5 5"/></svg></span>
+    <div id="ltag"></div><div id="rtag">本版</div>
+  </div>
+  <div class="name" id="name" role="status"></div>
+  <div id="az" hidden></div>
+  <div class="zoom">
+    <button id="zo" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="fit" title="恢复画幅（0）">100%</button>
+    <button id="zi" aria-label="放大" title="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  </div>
+</main>
+<footer>
+  <nav id="takes" aria-label="机位"></nav>
+  <div id="dial" hidden>
+    <button id="play" aria-label="播放或暂停环视" title="播放或暂停环视（空格）">
+      <svg viewBox="0 0 24 24"><path id="playpath" d="M7 4l12 8L7 20Z" fill="currentColor"/></svg>
+    </button>
+    <input type="range" aria-label="环视角度" id="spin" min="0" step="1">
+  </div>
+  <div id="toggle" hidden>
+    <button id="rake" aria-pressed="false" hidden title="保持机位，切换到侧光（L）">侧光</button>
+    <button id="before" aria-pressed="false">对照上一版</button>
+    <button id="ref" aria-pressed="false">对照原稿</button>
+  </div>
+  <div class="hint" id="hint"></div>
+</footer>
+<dialog id="help">
+  <button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  <small id="kind">REDLINE &nbsp; / &nbsp; DRIVER B</small>
+  <h2 id="help-title">查看站姿灰模</h2>
+  <p id="help-body">本页收录 Blender 实际机位的静帧。环视使用同一模型的连续角度渲染，角色保持站姿。</p>
+  <dl>
+    <dt>左右键</dt><dd>切换机位或逐帧查看环视</dd>
+    <dt>滚轮或双指</dt><dd>围绕指针缩放，放大后拖动移位</dd>
+    <dt>双击</dt><dd>局部放大或恢复画幅</dd>
+    <dt>对照</dt><dd>拖动红线查看两侧。再次点同一按钮退出</dd>
+    <dt>空格</dt><dd>临时显示对照图，或播放和暂停环视</dd>
+    <dt id="rakeKey" hidden>L</dt><dd id="rakeNote" hidden>同机位对比原棚光与侧光下的布褶和织纹</dd>
+    <dt>F &nbsp; / &nbsp; 0</dt><dd>切换全屏或重置缩放</dd>
+  </dl>
+  <p id="help-note" class="note">原稿按眼线和鞋底统一比例。局部取自同一张三视图，清晰度和俯角会与渲染略有差异。手套特写隐藏了挡住掌心的部件。</p>
+</dialog>
+<script id="plates" type="application/json">/* pictures */</script>
+<script>/* run */</script>
+</body></html>
